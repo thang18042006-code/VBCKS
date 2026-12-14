@@ -1,0 +1,19 @@
+@model StudentPicker
+<div class="mb-3 student-info" id="studentField" hidden data-editing="@(Model.Editing ? "yes" : "no")">
+    <label class="form-label fw-semibold" for="maNguoiNhan">Hồ sơ sinh viên</label>
+    <select class="form-select" name="maNguoiNhan" id="maNguoiNhan">
+        @if (!Model.LinkedId.HasValue) { <option value="">Chọn sau khi đối chiếu danh tính</option> }
+        @foreach (var n in Model.Students.Where(s => !Model.LinkedId.HasValue || s.MaNguoiNhan == Model.LinkedId))
+        {
+            var schools = string.Join(", ", n.DanhSachHoSo.Select(h => h.DonViPhatHanh?.MaCode + " " + h.MaSinhVien).Distinct());
+            <option selected="@(n.MaNguoiNhan == Model.LinkedId)" value="@n.MaNguoiNhan" data-name="@n.HoTen" data-email="@n.Email">
+                @n.HoTen · @n.NgaySinh.ToString("dd/MM/yyyy") · ••••@(n.SoCCCD.Length >= 4 ? n.SoCCCD[^4..] : "—") · @schools
+            </option>
+        }
+    </select>
+    <div id="studentHint" class="form-text"></div>
+    @if (!Model.LinkedId.HasValue)
+    {
+        <label class="mt-2"><input type="checkbox" name="checkedStudent" value="true" id="checkedStudent" /> Tôi đã đối chiếu danh tính và xác nhận đúng sinh viên.</label>
+    }
+</div>

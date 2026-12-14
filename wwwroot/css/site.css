@@ -1,0 +1,463 @@
+/* ===== SITE CSS — Hệ Thống Quản Lý Văn Bằng Chứng Chỉ (VBCC) ===== */
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --vbcc-red: #DC2626;
+    --vbcc-blue: #2563EB;
+    --vbcc-dark-blue: #1D4ED8;
+    --vbcc-light-blue: #EFF6FF;
+    --vbcc-text-main: #1E293B;
+    --vbcc-text-muted: #64748B;
+    --vbcc-bg-hero: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 35%, #FFF5F5 70%, #FFFFFF 100%);
+    /* Bootstrap Primary Color Override */
+    --bs-primary: #2563EB;
+    --bs-primary-rgb: 37, 99, 235;
+}
+
+body {
+    font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--vbcc-text-main);
+    background-color: #F8FAFC;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main[role="main"] {
+    flex: 1 0 auto;
+    overflow-x: hidden;
+}
+
+.form-section {
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0.75rem;
+}
+
+
+/* HEADER & NAVBAR CỐ ĐỊNH KHI CUỘN (STICKY TOP KHÔNG BỊ CHE) */
+header.vbcc-header-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 1050;
+    background-color: #FFFFFF !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    width: 100%;
+    transition: box-shadow 0.3s ease;
+}
+
+.vbcc-navbar {
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid #F1F5F9;
+    padding: 12px 0;
+    width: 100%;
+}
+
+.vbcc-logo {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--vbcc-red) !important;
+    letter-spacing: -1px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.vbcc-nav-link {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #334155 !important;
+    padding: 8px 16px !important;
+    transition: all 0.2s ease-in-out;
+    position: relative;
+}
+
+.vbcc-nav-link:hover {
+    color: var(--vbcc-blue) !important;
+}
+
+.vbcc-nav-link.active {
+    color: var(--vbcc-blue) !important;
+}
+
+.vbcc-nav-link.active::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 16px;
+    right: 16px;
+    height: 3px;
+    background-color: var(--vbcc-blue);
+    border-radius: 4px;
+}
+
+.btn-vbcc-login {
+    background-color: var(--vbcc-blue);
+    color: #FFFFFF !important;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 8px 24px;
+    border-radius: 8px;
+    transition: all 0.25s ease;
+    border: none;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.btn-vbcc-login:hover {
+    background-color: var(--vbcc-dark-blue);
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    transform: translateY(-1px);
+}
+
+/* HERO SECTION THEO ẢNH CHỤP VBCC */
+.vbcc-hero-wrapper {
+    background: var(--vbcc-bg-hero);
+    position: relative;
+    padding: 60px 0 80px 0;
+    overflow: hidden;
+}
+
+/* Họa tiết chấm bi (Dot-matrix pattern) */
+.vbcc-dots-left {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    width: 140px;
+    height: 140px;
+    background-image: radial-gradient(#F87171 1.5px, transparent 1.5px);
+    background-size: 14px 14px;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.vbcc-dots-right {
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    width: 160px;
+    height: 160px;
+    background-image: radial-gradient(#F59E0B 1.5px, transparent 1.5px);
+    background-size: 14px 14px;
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.vbcc-hero-sub {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--vbcc-blue);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+}
+
+.vbcc-hero-title {
+    font-size: 3.4rem;
+    font-weight: 800;
+    color: var(--vbcc-dark-blue);
+    line-height: 1.15;
+    margin-bottom: 28px;
+    letter-spacing: -1px;
+}
+
+.btn-vbcc-search {
+    background: var(--vbcc-dark-blue);
+    color: #FFFFFF !important;
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 14px 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    border: none;
+    box-shadow: 0 12px 28px -4px rgba(29, 78, 216, 0.45);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-vbcc-search:hover {
+    background: #1e40af;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -4px rgba(29, 78, 216, 0.55);
+}
+
+.vbcc-hero-img-box {
+    position: relative;
+    text-align: center;
+}
+
+.vbcc-hero-img {
+    max-width: 100%;
+    height: auto;
+    filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.08));
+    border-radius: 16px;
+    animation: floatHero 4s ease-in-out infinite alternate;
+}
+
+@keyframes floatHero {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-8px); }
+}
+
+/* FEATURE CARDS */
+.vbcc-feature-card {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 32px 24px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.vbcc-feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.08);
+    border-color: #BFDBFE;
+}
+
+.vbcc-icon-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+/* FOOTER THEO CHUẨN CƠ SỞ DỮ LIỆU BỘ GIÁO DỤC */
+.vbcc-footer {
+    background-color: #0F172A;
+    color: #94A3B8;
+    padding: 50px 0 24px 0;
+    font-size: 0.9rem;
+    margin-top: 60px;
+    flex-shrink: 0;
+}
+
+.vbcc-footer a {
+    color: #CBD5E1;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.vbcc-footer a:hover {
+    color: #FFFFFF;
+}
+
+/* RESPONSIVE */
+@media (max-width: 991px) {
+    .vbcc-hero-sub {
+        font-size: 1.5rem;
+    }
+    .vbcc-hero-title {
+        font-size: 2.5rem;
+    }
+    .vbcc-hero-wrapper {
+        padding: 40px 0;
+        text-align: center;
+    }
+    .vbcc-hero-img-box {
+        margin-top: 36px;
+    }
+}
+
+/* ===== OFFCANVAS SIDEBAR QUẢN TRỊ BÊN TRÁI (THIẾT KẾ MỚI) ===== */
+.vbcc-admin-sidebar {
+    width: 330px !important;
+    max-width: 85vw;
+    background-color: #FFFFFF;
+    box-shadow: 10px 0 35px rgba(0, 0, 0, 0.15) !important;
+    border-right: 1px solid #E2E8F0;
+    z-index: 1060;
+}
+
+.vbcc-sidebar-body {
+    overflow-y: auto;
+}
+
+.vbcc-sidebar-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+.vbcc-sidebar-body::-webkit-scrollbar-thumb {
+    background-color: #CBD5E1;
+    border-radius: 4px;
+}
+
+.sidebar-section {
+    background-color: #F8FAFC;
+    border: 1px solid #EDF2F7;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+.sidebar-section-header {
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    padding: 0 4px;
+    margin-bottom: 6px;
+}
+
+.sidebar-nav-link {
+    display: flex;
+    align-items: center;
+    padding: 7px 10px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: #334155;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.18s ease-in-out;
+}
+
+.sidebar-nav-link i {
+    font-size: 1rem;
+    margin-right: 9px;
+    flex-shrink: 0;
+}
+
+.sidebar-nav-link:hover {
+    background-color: #FFFFFF;
+    color: var(--vbcc-blue);
+    transform: translateX(4px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* ===== GLOBAL LOADING OVERLAY (DÙNG CHO LOADING.GIF) ===== */
+.vbcc-loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.vbcc-loading-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.vbcc-loading-card {
+    background: #FFFFFF;
+    padding: 28px 36px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(226, 232, 240, 0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 90vw;
+    width: 360px;
+    transform: scale(0.9) translateY(10px);
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.vbcc-loading-overlay.active .vbcc-loading-card {
+    transform: scale(1) translateY(0);
+}
+
+.vbcc-loading-gif {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.08));
+}
+
+.vbcc-loading-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1E293B;
+    line-height: 1.4;
+    margin-bottom: 6px;
+}
+
+.vbcc-loading-subtext {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: #64748B;
+    line-height: 1.4;
+}
+
+/* UTILITY CLASSES */
+.min-vh-50 {
+    min-height: 50vh;
+}
+
+@media (min-width: 992px) {
+    .pe-lg-4 {
+        padding-right: 1.5rem;
+    }
+}
+
+/* BOOTSTRAP COLOR OVERRIDES - VBCC BRANDING */
+.btn-primary,
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: var(--vbcc-blue) !important;
+    border-color: var(--vbcc-blue) !important;
+}
+
+.btn-primary:hover {
+    background-color: var(--vbcc-dark-blue) !important;
+    border-color: var(--vbcc-dark-blue) !important;
+}
+
+.text-primary {
+    color: var(--vbcc-blue) !important;
+}
+
+.bg-primary-subtle {
+    background-color: var(--vbcc-light-blue) !important;
+    color: var(--vbcc-blue) !important;
+}
+
+.bg-primary {
+    background-color: var(--vbcc-blue) !important;
+    border-color: var(--vbcc-blue) !important;
+}
+
+.badge.bg-primary {
+    background-color: var(--vbcc-blue) !important;
+}
+
+.badge.bg-primary-subtle {
+    background-color: var(--vbcc-light-blue) !important;
+    color: var(--vbcc-blue) !important;
+}
+
+.text-primary-emphasis {
+    color: var(--vbcc-dark-blue) !important;
+}
+
+a.text-primary,
+a.text-primary:hover {
+    color: var(--vbcc-blue) !important;
+}
+
+

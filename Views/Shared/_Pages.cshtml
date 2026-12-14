@@ -1,0 +1,27 @@
+@model IPagedList
+@{
+    string? PageUrl(int page)
+    {
+        var route = new Microsoft.AspNetCore.Routing.RouteValueDictionary { ["trang"] = page };
+        foreach (var key in new[] { "maDonVi", "maNguoiNhan", "tuKhoa", "tinhThanh", "loaiDonVi" })
+            if (Context.Request.Query.TryGetValue(key, out var val) && !string.IsNullOrWhiteSpace(val))
+                route[key] = val.ToString();
+        return Url.Action("Index", route);
+    }
+}
+@if (Model.PageCount > 1)
+{
+    <nav aria-label="Phân trang" class="d-flex flex-wrap gap-2 align-items-center justify-content-end my-3">
+        <span class="me-auto text-secondary">Trang @Model.Page / @Model.PageCount</span>
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn-outline-secondary" href="@PageUrl(1)">Đầu</a>
+            <a class="btn btn-outline-primary" href="@PageUrl(Model.Page - 1)" rel="prev">Trước</a>
+        }
+        @if (Model.Page < Model.PageCount)
+        {
+            <a class="btn btn-outline-primary" href="@PageUrl(Model.Page + 1)" rel="next">Sau</a>
+            <a class="btn btn-outline-secondary" href="@PageUrl(Model.PageCount)">Cuối</a>
+        }
+    </nav>
+}

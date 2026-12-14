@@ -1,0 +1,263 @@
+@{
+    ViewData["Title"] = "Tra Cứu & Xác Thực Văn Bằng Số";
+    var daTraCuu = ViewBag.DaTraCuu as bool? ?? false;
+    var ketQuaHopLe = ViewBag.KetQuaHopLe as bool? ?? false;
+    var chuKySoHopLe = ViewBag.ChuKySoHopLe as bool? ?? false;
+    var ghiChu = ViewBag.GhiChu as string ?? "";
+    var maBamFile = ViewBag.MaBamFile as string ?? "";
+    var tenFile = ViewBag.TenFile as string ?? "";
+    var vanBang = ViewBag.VanBang as HeThongVanBangSo.Models.VanBangChungChi;
+}
+<style>
+.result-badge-banner {
+        border-radius: 18px;
+        padding: 24px 28px;
+        position: relative;
+        overflow: hidden;
+    }
+    .result-badge-banner.valid {
+        background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+        border: 2px solid #10B981;
+    }
+    .result-badge-banner.invalid {
+        background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+        border: 2px solid #EF4444;
+    }
+
+    .cert-sheet {
+        background: #FFFFFF;
+        border-radius: 20px;
+        border: 2px solid #E2E8F0;
+        position: relative;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.06);
+        overflow: hidden;
+    }
+    .cert-sheet-header {
+        background: linear-gradient(135deg, #1E3A8A 0%, #172554 100%);
+        color: #FFFFFF;
+        padding: 20px 28px;
+    }
+    .cert-field-label {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748B;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+    .cert-field-value {
+        font-size: 1.05rem;
+        color: #0F172A;
+        font-weight: 600;
+    }
+</style>
+<section class="container py-5">
+    <div class="verify-wrap">
+        <h1>Xác thực văn bằng</h1>
+        <p>Chọn tệp PDF gốc do đơn vị đào tạo cấp để kiểm tra chữ ký số.</p>
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill fs-4 me-3 text-danger"></i>
+                <div>
+                    <h6 class="fw-bold mb-0">Đã xảy ra lỗi</h6>
+                    <small>@TempData["ErrorMessage"]</small>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+        <partial name="_VerifyFile" />
+        <details class="my-4">
+            <summary>Hệ thống kiểm tra những gì?</summary>
+            <p class="mt-2">Hệ thống đối chiếu mã băm SHA-256 của tệp với dữ liệu đã lưu, kiểm tra chữ ký số và trạng thái ban hành của văn bằng.</p>
+        </details>
+    </div>
+    <!-- KẾT QUẢ TRA CỨU SAU KHI TẢI TỆP TIN -->
+    @if (daTraCuu)
+    {
+        <div class="row justify-content-center" id="ketQuaTraCuuSection">
+            <div class="col-lg-10">
+                <!-- BANNER THÔNG BÁO TỔNG QUAN -->
+                <div class="result-badge-banner @(ketQuaHopLe ? "valid" : "invalid") shadow-sm mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center @(ketQuaHopLe ? "bg-success text-white" : "bg-danger text-white")" style="width: 56px; height: 56px; font-size: 1.8rem;">
+                                @if (ketQuaHopLe)
+                                {
+                                    <i class="bi bi-check-lg"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-x-lg"></i>
+                                }
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-1 @(ketQuaHopLe ? "text-success" : "text-danger")">
+                                    @(ketQuaHopLe ? "Văn bằng hợp lệ" : vanBang?.TrangThai == "THU_HOI" ? "Văn bằng đã thu hồi" : vanBang == null ? "Không tìm thấy bản khớp" : "Chưa xác thực được văn bằng")
+                                </h4>
+                                <div class="text-secondary small fw-medium">
+                                    @ghiChu
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="badge @(ketQuaHopLe ? "bg-success" : "bg-danger") px-3 py-2 fs-6 rounded-pill">
+                                @(ketQuaHopLe ? "✓ ĐÃ XÁC THỰC" : "✗ KHÔNG HỢP LỆ")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- THÔNG SỐ KỸ THUẬT XÁC THỰC -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-white border-bottom py-3 px-4">
+                        <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                            <i class="bi bi-cpu text-primary"></i> Thông Số Kiểm Tra Mật Mã Kỹ Thuật Số
+                        </h6>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <div class="text-muted small text-uppercase fw-semibold mb-1">Tên Tệp Tin Phân Tích</div>
+                                    <div class="fw-bold text-dark d-flex align-items-center gap-2" style="min-width: 0;">
+                                        <i class="bi bi-filetype-pdf text-danger fs-5 flex-shrink-0"></i>
+                                        <span class="text-truncate">@tenFile</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <div class="text-muted small text-uppercase fw-semibold mb-1">Chữ Ký Số Điện Tử (RSA)</div>
+                                    <div>
+                                        @if (chuKySoHopLe)
+                                        {
+                                            <span class="badge bg-success-subtle text-success fs-6 px-3 py-1 border border-success-subtle">
+                                                <i class="bi bi-shield-fill-check me-1"></i> Chữ Ký Số Hợp Lệ & Toàn Vẹn
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger fs-6 px-3 py-1 border border-danger-subtle">
+                                                <i class="bi bi-shield-fill-x me-1"></i> Chữ Ký Không Hợp Lệ / Thiếu Khóa Ký
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="p-3 rounded-3 bg-light border">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="text-muted small text-uppercase fw-semibold">Mã Băm Độc Bản (SHA-256 Checksum)</span>
+                                        <button class="btn btn-link btn-sm p-0 text-decoration-none" data-copy="@maBamFile">
+                                            <i class="bi bi-clipboard me-1"></i> Sao chép mã
+                                        </button>
+                                    </div>
+                                    <code class="text-primary font-monospace small text-break d-block bg-white p-2 rounded border">@maBamFile</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHỨNG THƯ CHI TIẾT VĂN BẰNG (KHI TÌM THẤY VĂN BẰNG KHỚP) -->
+                @if (vanBang != null)
+                {
+                    <div class="cert-sheet mb-4">
+                        <div class="cert-sheet-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+                            <div>
+                                <span class="badge bg-white text-primary fw-bold text-uppercase px-3 py-1 rounded-pill mb-2 small">
+                                    Hồ Sơ Gốc Đã Đối Chiếu
+                                </span>
+                                <h4 class="fw-bold mb-0 text-white">@vanBang.TenVanBang</h4>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill fs-6 shadow-sm">
+                                    Số Hiệu: @vanBang.SoHieu
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="p-4 p-md-5">
+                            <div class="row g-4">
+                                <div class="col-md-6 border-end-md">
+                                    <h6 class="fw-bold text-primary mb-3 pb-2 border-bottom">
+                                        <i class="bi bi-person-badge me-2"></i> Thông Tin Người Nhận Văn Bằng
+                                    </h6>
+                                    @if (vanBang.NguoiNhan != null)
+                                    {
+                                        <div class="mb-3">
+                                            <div class="cert-field-label">Họ và Tên Người Học</div>
+                                            <div class="cert-field-value text-primary fs-5">@vanBang.NguoiNhan.HoTen</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <div class="cert-field-label">Số Căn Cước Công Dân (CCCD)</div>
+                                            <div class="cert-field-value">@(vanBang.NguoiNhan.SoCCCD.Length >= 4 ? "••••••••" + vanBang.NguoiNhan.SoCCCD[^4..] : "••••")</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <div class="cert-field-label">Năm sinh</div>
+                                            <div class="cert-field-value">@vanBang.NguoiNhan.NgaySinh.Year</div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="text-muted fst-italic">Chưa có thông tin định danh công dân chi tiết.</div>
+                                    }
+                                </div>
+
+                                <div class="col-md-6">
+                                    <h6 class="fw-bold text-primary mb-3 pb-2 border-bottom">
+                                        <i class="bi bi-award me-2"></i> Quyết Định & Đơn Vị Cấp Phát
+                                    </h6>
+                                    <div class="mb-3">
+                                        <div class="cert-field-label">Đơn Vị Cấp Phát / Trường Đào Tạo</div>
+                                        <div class="cert-field-value">@(vanBang.DonViPhatHanh?.TenDonVi ?? "Chưa có thông tin")</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="cert-field-label">Ngày Ban Hành & Ký Duyệt</div>
+                                        <div class="cert-field-value">@vanBang.NgayCap.ToString("dd/MM/yyyy")</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="cert-field-label">Trạng Thái Pháp Lý</div>
+                                        <div>
+                                            @if (vanBang.TrangThai == "HOP_LE")
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fs-6 rounded-pill">
+                                                    <i class="bi bi-check-circle-fill me-1"></i> Đang Có Giá Trị Lưu Hành Hợp Pháp
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 fs-6 rounded-pill">
+                                                    <i class="bi bi-x-circle-fill me-1"></i> Đã Bị Thu Hồi Hoặc Hủy Bỏ
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4 text-muted" />
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <div class="small text-muted">
+                                    <i class="bi bi-info-circle me-1"></i> Thông tin được trích xuất từ sổ văn bằng của hệ thống VBCC.
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button onclick="window.print()" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                                        <i class="bi bi-printer me-1"></i> In Chứng Thư Kết Quả
+                                    </button>
+                                    <a href="/Home/TraCuu" class="btn btn-primary btn-sm px-3 rounded-pill">
+                                        <i class="bi bi-arrow-repeat me-1"></i> Tra Cứu Tệp Khác
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>

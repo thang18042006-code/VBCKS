@@ -1,0 +1,239 @@
+@model PagedList<HeThongVanBangSo.Models.MauVanBang>
+
+@{
+    ViewData["Title"] = "Quản Lý Mẫu Văn Bằng";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="container py-4">
+
+    @* ── Thông báo ── *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @* ── Tiêu đề trang ── *@
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 mt-2 gap-2">
+        <div>
+            <h2 class="text-primary fw-bold mb-1">
+                <i class="bi bi-file-earmark-text me-2"></i> Mẫu Văn Bằng Chuẩn & Quy Trình Ký Số
+            </h2>
+            <p class="text-muted mb-0">Hỗ trợ tải file Word (.docx) và file PDF (.pdf) bản trình ký chuẩn cơ quan ban hành.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (isAdmin)
+            {
+                <a href="/MauVanBang/Create" class="btn btn-success shadow-sm">
+                    <i class="bi bi-plus-circle me-1"></i> Thêm Mẫu Mới
+                </a>
+            }
+            <a href="/MauVanBang/DownloadTemplate" class="btn btn-primary shadow-sm">
+                <i class="bi bi-file-earmark-word me-1"></i> Tải Bản Word Chuẩn
+            </a>
+            <a href="/MauVanBang/DownloadPdfTemplate" class="btn btn-outline-danger shadow-sm" target="_blank">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Tải / Xem PDF Chuẩn
+            </a>
+        </div>
+    </div>
+
+    @* ── Khung mẫu phôi văn bằng ── *@
+    <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden border-top border-primary border-4">
+        <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-award-fill text-warning me-2"></i> Mẫu Phôi Bản Trình Ký & Con Dấu Ký Số Điện Tử
+            </h5>
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1">
+                <i class="bi bi-shield-check me-1"></i> Tiêu chuẩn Nghị định 30 & TT 21
+            </span>
+        </div>
+        <div class="card-body p-4 p-md-5 bg-light">
+            <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border mx-auto" style="max-width: 780px;">
+                <div class="text-center mb-4">
+                    <div class="fw-bold text-uppercase fs-6">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+                    <div class="fw-bold fs-6 text-decoration-underline">Độc lập - Tự do - Hạnh phúc</div>
+                </div>
+                <div class="text-center mb-4 pb-2">
+                    <h4 class="fw-bold text-primary mb-1">MẪU VĂN BẰNG / CHỨNG CHỈ (BẢN TRÌNH KÝ)</h4>
+                </div>
+                <div class="mb-4 lh-lg fs-6">
+                    <div><strong>Đơn vị quản lý / cấp phát:</strong> <span class="text-muted">[TÊN ĐƠN VỊ CẤP PHÁT]</span></div>
+                    <div><strong>Số hiệu văn bằng:</strong> <span class="text-danger fw-bold">[SỐ HIỆU/SỐ VÀO SỔ]</span></div>
+                    <div class="mt-2"><strong>Chứng nhận Ông/Bà:</strong> <span class="fw-bold">[HỌ VÀ TÊN NGƯỜI NHẬN]</span></div>
+                    <div><strong>Ngày sinh:</strong> <span class="text-muted">[NGÀY/THÁNG/NĂM SINH]</span></div>
+                    <div class="mt-2"><strong>Đã hoàn thành chương trình / khóa học:</strong> <span class="text-primary fw-bold">[TÊN CHỨNG CHỈ / KHÓA HỌC]</span></div>
+                    <div><strong>Xếp loại / Hạng tốt nghiệp:</strong> <span class="text-muted">[XẾP LOẠI]</span></div>
+                    <div><strong>Năm tốt nghiệp/cấp:</strong> <span class="text-muted">[NĂM]</span></div>
+                </div>
+                <div class="row pt-3 mt-4 border-top">
+                    <div class="col-6 text-center">
+                        <div class="fw-bold small text-uppercase">NGƯỜI KIỂM TRA / ĐỀ XUẤT</div>
+                        <div class="fst-italic text-muted small mb-4">(Xác nhận thông tin hợp lệ)</div>
+                        <div class="text-muted fst-italic pt-4">[ Đã đối soát hồ sơ ]</div>
+                    </div>
+                    <div class="col-6 text-center">
+                        <div class="fst-italic small text-muted">[Tỉnh/TP], ngày [DD] tháng [MM] năm [YYYY]</div>
+                        <div class="fw-bold small text-uppercase">THỦ TRƯỞNG ĐƠN VỊ</div>
+                        <div class="fst-italic text-muted small mb-2">(Dành cho Lãnh đạo Ký số / Ký và Đóng dấu)</div>
+                        <div class="border border-danger rounded-3 p-2 bg-danger-subtle d-inline-block text-start shadow-sm mt-1" style="max-width: 250px;">
+                            <div class="text-danger fw-bold small"><i class="bi bi-patch-check-fill me-1"></i> XÁC NHẬN CHỮ KÝ SỐ</div>
+                            <div class="text-dark fw-semibold" style="font-size: 0.75rem;">Ký bởi: [Thủ trưởng Đơn vị]</div>
+                            <div class="text-muted" style="font-size: 0.7rem;">Ngày ký: @DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")</div>
+                            <div class="text-success fw-semibold" style="font-size: 0.7rem;"><i class="bi bi-shield-fill-check"></i> RSA 2048-bit (Hợp lệ)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<form method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-md-7">
+        <label class="visually-hidden" for="listSearch">Tìm mẫu theo đơn vị hoặc tên văn bằng</label>
+        <input id="listSearch" type="search" class="form-control" name="tuKhoa" value="@ViewBag.TuKhoa" placeholder="Tìm mẫu theo đơn vị hoặc tên văn bằng" />
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Tìm</button></div>
+    @if (!string.IsNullOrWhiteSpace((string?)ViewBag.TuKhoa)) { <div class="col-auto"><a asp-action="Index">Xóa bộ lọc</a></div> }
+    
+</form>
+    @* ── Bảng danh sách mẫu ── *@
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-primary text-white py-3 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-collection me-2"></i> Danh Mục Mẫu Phôi Áp Dụng Cho Đơn Vị</h5>
+            <span class="badge bg-white text-primary">@Model.Total mẫu</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:60px;">Mã</th>
+                            <th>Tên Mẫu Văn Bằng</th>
+                            <th>Tên VB Khi Cấp</th>
+                            <th>Đơn Vị</th>
+                            <th style="width:110px;">Định Dạng</th>
+                            <th style="width:120px;">Trạng Thái</th>
+                            <th class="text-center" style="width:@(isAdmin ? "280px" : "180px");">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr class="@(item.TrangThai ? "" : "table-secondary opacity-75")">
+                                    <td class="text-center font-monospace">#@item.MaMau</td>
+                                    <td>
+                                        <strong>@item.TenMau</strong>
+                                        @if (!string.IsNullOrWhiteSpace(item.MoTa))
+                                        {
+                                            <br /><small class="text-muted">@item.MoTa</small>
+                                        }
+                                    </td>
+                                    <td><span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2">@item.TenVanBang</span></td>
+                                    <td>@(item.DonViPhatHanh?.TenDonVi ?? "—")</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border me-1">
+                                            <i class="bi bi-file-earmark-word text-primary"></i> Word
+                                        </span>
+                                        <span class="badge bg-light text-dark border">
+                                            <i class="bi bi-file-earmark-pdf text-danger"></i> PDF
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (item.TrangThai)
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Đang dùng</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary"><i class="bi bi-pause-circle me-1"></i>Tạm dừng</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-1 flex-wrap justify-content-center">
+                                            @* Tải file *@
+                                            <a href="/MauVanBang/DownloadTemplate?id=@item.MaMau"
+                                               class="btn btn-sm btn-outline-primary" title="Tải file Word mẫu">
+                                                <i class="bi bi-download"></i> .docx
+                                            </a>
+                                            <a href="/MauVanBang/DownloadPdfTemplate?id=@item.MaMau"
+                                               class="btn btn-sm btn-outline-danger" target="_blank" title="Xem/Tải PDF mẫu">
+                                                <i class="bi bi-file-earmark-pdf"></i> .pdf
+                                            </a>
+
+                                            @* Chỉ Admin mới thấy Sửa / Kích hoạt / Xóa *@
+                                            @if (isAdmin)
+                                            {
+                                                <a href="/MauVanBang/Edit/@item.MaMau"
+                                                   class="btn btn-sm btn-outline-warning" title="Sửa mẫu">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
+
+                                                <form asp-action="ToggleStatus" asp-route-id="@item.MaMau"
+                                                      method="post" style="display:inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    @if (item.TrangThai)
+                                                    {
+                                                        <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                                                title="Tạm dừng mẫu này"
+                                                                onclick="return confirm('Tạm dừng mẫu \'@item.TenMau\'?')">
+                                                            <i class="bi bi-pause-circle"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="submit" class="btn btn-sm btn-outline-success"
+                                                                title="Kích hoạt lại mẫu này"
+                                                                onclick="return confirm('Kích hoạt lại mẫu \'@item.TenMau\'?')">
+                                                            <i class="bi bi-play-circle"></i>
+                                                        </button>
+                                                    }
+                                                </form>
+
+                                                <form asp-action="Delete" asp-route-id="@item.MaMau"
+                                                      method="post" style="display:inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                            title="Xóa mẫu này"
+                                                            onclick="return confirm('Bạn có chắc muốn XÓA mẫu \'@item.TenMau\'?\nHành động này không thể hoàn tác!')">
+                                                        <i class="bi bi-trash3"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-5">
+                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                    Chưa có mẫu văn bằng nào được cấu hình.
+                                    @if (isAdmin)
+                                    {
+                                        <span> <a href="/MauVanBang/Create">Thêm mẫu đầu tiên</a>.</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <partial name="_Pages" model="Model" />
+</div>

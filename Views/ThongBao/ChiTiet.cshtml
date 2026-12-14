@@ -1,0 +1,43 @@
+@model HeThongVanBangSo.Models.ThongBao
+
+@{
+    ViewData["Title"] = Model.TieuDe;
+}
+
+<div class="container py-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+        <div class="mb-3">
+            <a href="/ThongBao" class="text-decoration-none text-muted small">
+                <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách thông báo
+            </a>
+        </div>
+
+        <h2 class="fw-bold text-dark mb-3">@Model.TieuDe</h2>
+
+        <div class="d-flex align-items-center gap-3 text-muted small pb-3 border-bottom mb-4">
+            <span><i class="bi bi-person me-1"></i> @Model.NguoiDang</span>
+            <span><i class="bi bi-clock me-1"></i> @Model.NgayDang.ToString("dd/MM/yyyy HH:mm")</span>
+            <span><i class="bi bi-eye me-1"></i> @Model.LuotXem lượt xem</span>
+        </div>
+
+        <div class="alert alert-light border-start border-4 border-primary p-3 mb-4">
+            <strong class="text-dark">Tóm tắt:</strong> @Model.TomTat
+        </div>
+
+        <div class="article-content leading-relaxed text-secondary mb-4" style="font-size: 1.05rem; line-height: 1.8;">
+            @Html.Raw(Model.NoiDung.Replace("\n", "<br />"))
+        </div>
+
+        <div class="pt-4 border-top d-flex justify-content-between">
+            <a href="/ThongBao" class="btn btn-outline-secondary">
+                ← Danh Sách Thông Báo
+            </a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a href="/ThongBao/QuanLy" class="btn btn-outline-primary">
+                    <i class="bi bi-gear me-1"></i> Quản Lý Thông Báo
+                </a>
+            }
+        </div>
+    </div>
+</div>

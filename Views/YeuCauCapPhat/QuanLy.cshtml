@@ -1,0 +1,425 @@
+@model IEnumerable<HeThongVanBangSo.Models.YeuCauCapPhat>
+
+@{
+    ViewData["Title"] = "Quản Lý Yêu Cầu Cấp Phát";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+        <div>
+            <h2 class="text-primary mb-1">
+                <i class="bi bi-clipboard2-check me-2"></i>Quản Lý Yêu Cầu Cấp Phát
+            </h2>
+            <p class="text-muted mb-0 small">
+                Danh sách yêu cầu cấp phát văn bằng từ chủ văn bằng
+                @if (User.IsInRole("NhanVien") && !User.IsInRole("Admin"))
+                {
+                    <span class="badge bg-info-subtle text-info border border-info-subtle ms-1">
+                        <i class="bi bi-building me-1"></i>Chỉ hiển thị yêu cầu của đơn vị bạn
+                    </span>
+                }
+            </p>
+        </div>
+        <div class="text-end">
+            @if (Model != null && Model.Any())
+            {
+                var total = Model.Count();
+                var choDuyet = Model.Count(x => x.TrangThai == "CHO_DUYET");
+                var daDuyet = Model.Count(x => x.TrangThai == "DA_DUYET");
+                var tuChoi = Model.Count(x => x.TrangThai == "TU_CHOI");
+                <span class="badge bg-secondary me-1">Tổng: @total</span>
+                <span class="badge bg-warning text-dark me-1">Chờ: @choDuyet</span>
+                <span class="badge bg-success me-1">Duyệt: @daDuyet</span>
+                <span class="badge bg-danger">Từ chối: @tuChoi</span>
+            }
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <div>@TempData["SuccessMessage"]</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <div>@TempData["ErrorMessage"]</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (User.IsInRole("NhanVien") && !User.IsInRole("Admin"))
+    {
+        <div class="alert alert-info d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-shield-check-fill fs-5 text-info"></i>
+            <div>
+                <strong>Thông tin người được cấp phát đã được xác thực từ CSDL hệ thống.</strong>
+                Họ và tên, Số CCCD, Ngày sinh được lấy từ hồ sơ đã đăng ký — không thể sửa đổi.
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-3" style="min-width:200px;">
+                                Người Yêu Cầu
+                                <span class="badge bg-info-subtle text-info border border-info-subtle ms-1" style="font-size:0.65rem;">
+                                    <i class="bi bi-database me-1"></i>Từ CSDL
+                                </span>
+                            </th>
+                            <th>Số CCCD</th>
+                            <th style="min-width:200px;">Tên Văn Bằng</th>
+                            <th>Xếp Loại</th>
+                            <th>Năm TN</th>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <th>Đơn Vị Cấp</th>
+                            }
+                            <th>Ngày Yêu Cầu</th>
+                            <th style="min-width:120px;">Trạng Thái</th>
+                            <th class="text-center" style="min-width:180px;">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                var verified = item.NguoiDung?.MaNguoiNhan is long linked &&
+                                    item.HoSoTotNghiep?.MaNguoiNhan == linked && item.HoSoTotNghiep.TrangThai;
+                                <tr>
+                                    <td class="ps-3">
+                                        <strong>@item.HoTen</strong>
+                                        @if (!verified) { <div class="text-danger small">Cần đối chiếu liên kết sinh viên</div> }
+                                        <br />
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar2 me-1"></i>NS: @item.NgaySinh.ToString("dd/MM/yyyy")
+                                        </small>
+                                        <br />
+                                        <small class="text-muted">
+                                            <i class="bi bi-envelope me-1"></i>@(string.IsNullOrEmpty(item.Email) ? "—" : item.Email)
+                                        </small>
+                                        @if (item.MaHoSo.HasValue)
+                                        {
+                                            <br />
+                                            <small class="text-success">
+                                                <i class="bi bi-link-45deg me-1"></i>Hồ sơ #@item.MaHoSo
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <br />
+                                            <small class="text-secondary fst-italic">
+                                                <i class="bi bi-exclamation-circle me-1"></i>Chưa gắn hồ sơ
+                                            </small>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <span class="font-monospace">@item.SoCCCD</span>
+                                    </td>
+
+                                    <td>@item.TenVanBang</td>
+
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.XepLoai))
+                                        {
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@item.XepLoai</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @(item.NamTotNghiep?.ToString() ?? "—")
+                                    </td>
+
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <td>
+                                            @(item.DonViPhatHanh?.TenDonVi ?? "—")
+                                        </td>
+                                    }
+
+                                    <td>
+                                        <span title="@item.NgayYeuCau.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")">
+                                            @item.NgayYeuCau.ToLocalTime().ToString("dd/MM/yyyy")
+                                            <br />
+                                            <small class="text-muted">@item.NgayYeuCau.ToLocalTime().ToString("HH:mm")</small>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (item.TrangThai == "CHO_DUYET")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-hourglass-split me-1"></i>Chờ Duyệt
+                                            </span>
+                                        }
+                                        else if (item.TrangThai == "DA_DUYET")
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle-fill me-1"></i>Đã Duyệt
+                                            </span>
+                                        }
+                                        else if (item.TrangThai == "TU_CHOI")
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle-fill me-1"></i>Từ Chối
+                                            </span>
+                                            @if (!string.IsNullOrEmpty(item.LyDoTuChoi))
+                                            {
+                                                <br />
+                                                <small class="text-danger fst-italic" title="@item.LyDoTuChoi">
+                                                    <i class="bi bi-chat-text me-1"></i>@(item.LyDoTuChoi.Length > 30 ? item.LyDoTuChoi.Substring(0, 30) + "..." : item.LyDoTuChoi)
+                                                </small>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@item.TrangThai</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center text-nowrap">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-secondary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#viewModal-@item.MaYeuCau"
+                                                title="Xem chi tiết yêu cầu">
+                                            <i class="bi bi-eye me-1"></i>Chi tiết
+                                        </button>
+
+                                        @if (item.TrangThai == "CHO_DUYET")
+                                        {
+                                            @if (verified)
+                                            {
+                                            <form method="post" action="/YeuCauCapPhat/Duyet/@item.MaYeuCau" class="d-inline ms-1">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-success fw-semibold"
+                                                        title="Duyệt và ký số văn bằng"
+                                                        onclick="return confirm('Xác nhận duyệt và ký số văn bằng cho @item.HoTen?')">
+                                                    <i class="bi bi-shield-check me-1"></i>Duyệt
+                                                </button>
+                                            </form>
+                                            }
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger ms-1"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#rejectModal-@item.MaYeuCau"
+                                                    title="Từ chối yêu cầu cấp phát">
+                                                <i class="bi bi-x-lg me-1"></i>Từ chối
+                                            </button>
+                                        }
+                                        else if (item.TrangThai == "DA_DUYET")
+                                        {
+                                            <a href="/YeuCauCapPhat/DownloadVanBang/@item.MaYeuCau"
+                                               class="btn btn-sm btn-success fw-semibold ms-1"
+                                               title="Tải tệp PDF văn bằng chính thức đã ký số">
+                                                <i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF Đã Ký
+                                            </a>
+
+                                            <a href="/YeuCauCapPhat/DownloadVanBang/@item.MaYeuCau?inline=true"
+                                               target="_blank"
+                                               class="btn btn-sm btn-outline-primary ms-1"
+                                               title="Xem trực tuyến trên trình duyệt">
+                                                <i class="bi bi-box-arrow-up-right"></i>
+                                            </a>
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger ms-1"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#rejectModal-@item.MaYeuCau"
+                                                    title="Thu hồi duyệt và ghi lý do từ chối">
+                                                <i class="bi bi-arrow-counterclockwise me-1"></i>Thu hồi
+                                            </button>
+                                        }
+                                        else if (item.TrangThai == "TU_CHOI")
+                                        {
+                                            @if (verified)
+                                            {
+                                            <form method="post" action="/YeuCauCapPhat/Duyet/@item.MaYeuCau" class="d-inline ms-1">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-success fw-semibold"
+                                                        title="Duyệt lại và ký số văn bằng"
+                                                        onclick="return confirm('Xác nhận duyệt lại và ký số văn bằng cho @item.HoTen?\nYêu cầu này trước đó đã bị từ chối.')">
+                                                    <i class="bi bi-arrow-repeat me-1"></i>Duyệt lại
+                                                </button>
+                                            </form>
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+
+                                <div class="modal fade" id="viewModal-@item.MaYeuCau" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-primary text-white">
+                                                <h5 class="modal-title">
+                                                    <i class="bi bi-info-circle me-2"></i>Chi Tiết Yêu Cầu #@item.MaYeuCau
+                                                </h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <dl class="row mb-0">
+                                                    <dt class="col-5 text-muted">Mã yêu cầu</dt>
+                                                    <dd class="col-7 font-monospace">#@item.MaYeuCau</dd>
+
+                                                    @if (item.MaHoSo.HasValue)
+                                                    {
+                                                        <dt class="col-5 text-muted">Mã hồ sơ</dt>
+                                                        <dd class="col-7 font-monospace">#@item.MaHoSo</dd>
+                                                    }
+
+                                                    <dt class="col-5 text-muted">Họ và tên</dt>
+                                                    <dd class="col-7 fw-semibold">@item.HoTen</dd>
+
+                                                    <dt class="col-5 text-muted">Ngày sinh</dt>
+                                                    <dd class="col-7">@item.NgaySinh.ToString("dd/MM/yyyy")</dd>
+
+                                                    <dt class="col-5 text-muted">Số CCCD</dt>
+                                                    <dd class="col-7 font-monospace">@item.SoCCCD</dd>
+
+                                                    <dt class="col-5 text-muted">Email nhận TB</dt>
+                                                    <dd class="col-7">@(string.IsNullOrEmpty(item.Email) ? "—" : item.Email)</dd>
+
+                                                    <dt class="col-5 text-muted">Tên văn bằng</dt>
+                                                    <dd class="col-7">@item.TenVanBang</dd>
+
+                                                    <dt class="col-5 text-muted">Xếp loại</dt>
+                                                    <dd class="col-7">
+                                                        @if (!string.IsNullOrEmpty(item.XepLoai))
+                                                        {
+                                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@item.XepLoai</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted fst-italic">Chưa có</span>
+                                                        }
+                                                    </dd>
+
+                                                    <dt class="col-5 text-muted">Năm tốt nghiệp</dt>
+                                                    <dd class="col-7">@(item.NamTotNghiep?.ToString() ?? "—")</dd>
+
+                                                    @if (User.IsInRole("Admin"))
+                                                    {
+                                                        <dt class="col-5 text-muted">Đơn vị cấp</dt>
+                                                        <dd class="col-7">@(item.DonViPhatHanh?.TenDonVi ?? "—")</dd>
+                                                    }
+
+                                                    <dt class="col-5 text-muted">Ngày yêu cầu</dt>
+                                                    <dd class="col-7">@item.NgayYeuCau.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+
+                                                    <dt class="col-5 text-muted">Trạng thái</dt>
+                                                    <dd class="col-7">
+                                                        @if (item.TrangThai == "CHO_DUYET")
+                                                        {
+                                                            <span class="badge bg-warning text-dark">Chờ Duyệt</span>
+                                                        }
+                                                        else if (item.TrangThai == "DA_DUYET")
+                                                        {
+                                                            <span class="badge bg-success">Đã Duyệt</span>
+                                                        }
+                                                        else if (item.TrangThai == "TU_CHOI")
+                                                        {
+                                                            <span class="badge bg-danger">Từ Chối</span>
+                                                        }
+                                                    </dd>
+
+                                                    @if (!string.IsNullOrEmpty(item.LyDoTuChoi))
+                                                    {
+                                                        <dt class="col-5 text-muted">Lý do từ chối</dt>
+                                                        <dd class="col-7 text-danger fst-italic">@item.LyDoTuChoi</dd>
+                                                    }
+                                                </dl>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @if (item.TrangThai == "CHO_DUYET" || item.TrangThai == "DA_DUYET")
+                                {
+                                    <div class="modal fade" id="rejectModal-@item.MaYeuCau" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <form method="post" action="/YeuCauCapPhat/TuChoi/@item.MaYeuCau">
+                                                @Html.AntiForgeryToken()
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-danger text-white">
+                                                        <h5 class="modal-title">
+                                                            <i class="bi bi-x-circle me-2"></i>
+                                                            @(item.TrangThai == "DA_DUYET" ? "Hủy duyệt yêu cầu" : "Từ Chối Yêu Cầu")
+                                                        </h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        @if (item.TrangThai == "DA_DUYET")
+                                                        {
+                                                            <div class="alert alert-warning d-flex align-items-center gap-2 mb-3">
+                                                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                                                <small>Hủy duyệt chỉ chuyển yêu cầu sang trạng thái từ chối. Văn bằng đã cấp vẫn có hiệu lực. Để thu hồi văn bằng, quản trị viên cần thao tác trong Sổ văn bằng.</small>
+                                                            </div>
+                                                        }
+                                                        <p class="mb-2">
+                                                            Vui lòng nhập lý do
+                                                            @(item.TrangThai == "DA_DUYET" ? "thu hồi" : "từ chối")
+                                                            cấp bằng cho <strong>@item.HoTen</strong>:
+                                                        </p>
+                                                        <textarea name="lyDoTuChoi"
+                                                                  class="form-control"
+                                                                  rows="3"
+                                                                  required
+                                                                  placeholder="Nhập lý do...">@(item.LyDoTuChoi ?? "")</textarea>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                                        <button type="submit" class="btn btn-danger">
+                                                            <i class="bi bi-check-lg me-1"></i>Xác Nhận
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="@(User.IsInRole("Admin") ? 9 : 8)" class="text-center text-muted py-5">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                    Không có yêu cầu cấp phát nào.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="mt-3 text-muted small">
+            <i class="bi bi-info-circle me-1"></i>
+            Thông tin họ tên, CCCD, ngày sinh được xác thực từ hồ sơ tốt nghiệp trong CSDL — không cho phép chỉnh sửa.
+            Nhân viên chỉ có thể <strong>Duyệt</strong> hoặc <strong>Từ chối</strong> yêu cầu.
+        </div>
+    }
+</div>

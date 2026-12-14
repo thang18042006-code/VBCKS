@@ -1,0 +1,317 @@
+@model IEnumerable<HeThongVanBangSo.Models.VanBangChungChi>
+
+@{
+    ViewData["Title"] = "Duyệt Cấp Phát Văn Bằng";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+        <div>
+            <h2 class="text-primary mb-1"><i class="bi bi-shield-check"></i> Duyệt Cấp Phát Văn Bằng</h2>
+            <p class="text-muted mb-0">Kiểm tra thông tin hồ sơ và ký số điện tử ban hành văn bằng.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button id="btnBatchApprove" class="btn btn-success shadow-sm">
+                <i class="bi bi-pen"></i> Ký Duyệt &amp; Phát Hành Hàng Loạt
+            </button>
+            <a href="/VanBangChungChi/Create" class="btn btn-outline-primary shadow-sm">
+                <i class="bi bi-plus-circle"></i> Cấp Phát Mới
+            </a>
+        </div>
+    </div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Thông báo kết quả AJAX -->
+<div id="ajaxResultAlert" class="alert alert-dismissible fade show d-none" role="alert">
+    <span id="ajaxResultMsg"></span>
+    <button type="button" class="btn-close" aria-label="Đóng" onclick="this.parentElement.classList.add('d-none')"></button>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold"><i class="bi bi-list-check me-2"></i>Danh Sách Văn Bằng Chờ Duyệt Của Đơn Vị</span>
+        <span class="badge bg-warning text-dark" id="pendingCount">@(Model?.Count() ?? 0) hồ sơ</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle mb-0" id="approvalTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="text-center" style="width: 45px;">
+                            <input type="checkbox" id="selectAll" class="form-check-input" />
+                        </th>
+                        <th>Mã Số Hiệu</th>
+                        <th>
+                            Người Nhận
+                            <span class="badge bg-info-subtle text-info border border-info-subtle ms-1" style="font-size:0.65rem;">
+                                <i class="bi bi-database me-1"></i>Từ CSDL
+                            </span>
+                        </th>
+                        <th>Số CCCD</th>
+                        <th>Tên Văn Bằng</th>
+                        <th>Đơn Vị Phát Hành</th>
+                        <th>Ngày Cấp</th>
+                        <th>File Dự Thảo</th>
+                        <th class="text-center text-nowrap">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody id="approvalTableBody">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr id="row-@item.MaVanBang" data-id="@item.MaVanBang" class="approval-row">
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input cb-item" value="@item.MaVanBang" />
+                                </td>
+                                <td>
+                                    <strong class="text-primary font-monospace">@item.SoHieu</strong><br />
+                                    <small class="text-muted">ID: #@item.MaVanBang</small>
+                                </td>
+                                <td>
+                                    <strong>@item.NguoiNhan?.HoTen</strong><br />
+                                    <small class="text-muted">NS: @(item.NguoiNhan != null ? item.NguoiNhan.NgaySinh.ToString("dd/MM/yyyy") : "")</small>
+                                    <br /><small class="text-muted">Email: @(item.NguoiNhan != null && !string.IsNullOrEmpty(item.NguoiNhan.Email) ? item.NguoiNhan.Email : "—")</small>
+                                </td>
+                                <td><span class="font-monospace">@(item.NguoiNhan?.SoCCCD)</span></td>
+                                <td>
+                                    <span class="fw-semibold">@item.TenVanBang</span>
+                                </td>
+                                <td>@(item.DonViPhatHanh?.TenDonVi ?? "—")</td>
+                                <td>@item.NgayCap.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.FilePath_Draft))
+                                    {
+                                        <a href="@item.FilePath_Draft" target="_blank" class="btn btn-sm btn-outline-info" title="Xem trước file dự thảo">
+                                            <i class="bi bi-file-earmark-pdf"></i> Xem File
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Chưa có file</span>
+                                    }
+                                </td>
+                                <td class="text-center text-nowrap" id="action-@item.MaVanBang">
+                                    <button type="button"
+                                            class="btn btn-sm btn-success fw-semibold shadow-sm btn-approve-single"
+                                            data-id="@item.MaVanBang"
+                                            data-sohieu="@item.SoHieu"
+                                            title="Đã kiểm tra thông tin - Duyệt và ký số">
+                                        <i class="bi bi-shield-check me-1"></i> Duyệt &amp; Ký Số
+                                    </button>
+                                    <a href="/VanBangChungChi/Details/@item.MaVanBang"
+                                       class="btn btn-sm btn-outline-primary ms-1"
+                                       title="Xem chi tiết">
+                                        <i class="bi bi-eye"></i> Chi tiết
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr id="emptyRow">
+                            <td colspan="9" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-2 text-secondary d-block mb-2"></i>
+                                Hiện tại không có văn bằng nào cần duyệt trong đơn vị của bạn.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const selectAll = document.getElementById('selectAll');
+            const btnBatchApprove = document.getElementById('btnBatchApprove');
+            const ajaxAlert = document.getElementById('ajaxResultAlert');
+            const ajaxMsg = document.getElementById('ajaxResultMsg');
+            const pendingCount = document.getElementById('pendingCount');
+
+            function getToken() {
+                return document.querySelector('input[name="__RequestVerificationToken"]').value;
+            }
+
+            function updatePendingCount() {
+                const rows = document.querySelectorAll('.approval-row:not(.approved-row)');
+                pendingCount.textContent = rows.length + ' hồ sơ';
+            }
+
+            function showAlert(msg, isSuccess) {
+                ajaxAlert.classList.remove('d-none', 'alert-success', 'alert-danger');
+                ajaxAlert.classList.add(isSuccess ? 'alert-success' : 'alert-danger');
+                ajaxMsg.textContent = msg;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function markRowApproved(id, soHieu, signedFilePath) {
+                const row = document.getElementById('row-' + id);
+                if (!row) return;
+
+                row.classList.add('approved-row');
+                row.style.background = '#f0fff4';
+
+                const cb = row.querySelector('.cb-item');
+                if (cb) { cb.checked = false; cb.disabled = true; }
+
+                const actionCell = document.getElementById('action-' + id);
+                if (actionCell) {
+                    const fileBtn = signedFilePath
+                        ? `<a href="${signedFilePath}" target="_blank" class="btn btn-sm btn-success fw-semibold shadow-sm" title="Tải file đã ký">
+                               <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF Đã Ký
+                           </a>`
+                        : `<span class="badge bg-success shadow-sm"><i class="bi bi-check-circle-fill me-1"></i> Đã Duyệt</span>`;
+                    actionCell.className = "text-center text-nowrap";
+                    actionCell.innerHTML = `
+                        ${fileBtn}
+                        <a href="/VanBangChungChi/Details/${id}" class="btn btn-sm btn-outline-primary ms-1" title="Xem chi tiết">
+                            <i class="bi bi-eye"></i>
+                        </a>`;
+                }
+
+                updatePendingCount();
+            }
+
+            // === Duyệt từng văn bằng đơn lẻ (AJAX) ===
+            document.addEventListener('click', function (e) {
+                const btn = e.target.closest('.btn-approve-single');
+                if (!btn) return;
+
+                const id = btn.getAttribute('data-id');
+                const soHieu = btn.getAttribute('data-sohieu');
+
+                if (!confirm(`Xác nhận duyệt và ký số điện tử cho văn bằng "${soHieu}"?`)) return;
+
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Đang ký...';
+
+                if (window.showLoading) {
+                    window.showLoading('Đang ký số RSA 2048-bit...', `Hệ thống đang băm SHA-256 và ký số cho văn bằng ${soHieu}`);
+                }
+
+                fetch(`/VanBangChungChi/ApproveAndSignAjax/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': getToken()
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (window.hideLoading) window.hideLoading();
+                    if (data.success) {
+                        markRowApproved(id, soHieu, data.signedFilePath);
+                        showAlert(`Đã ký số thành công văn bằng ${soHieu}! Mã băm SHA-256 đã được ghi nhận.`, true);
+                    } else {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="bi bi-check2-circle"></i> Duyệt & Ký Số';
+                        showAlert('Lỗi: ' + data.message, false);
+                    }
+                })
+                .catch(err => {
+                    if (window.hideLoading) window.hideLoading();
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="bi bi-check2-circle"></i> Duyệt & Ký Số';
+                    showAlert('Lỗi kết nối máy chủ: ' + err.message, false);
+                });
+            });
+
+            // === Xử lý Check All ===
+            if (selectAll) {
+                selectAll.addEventListener('change', function () {
+                    document.querySelectorAll('.cb-item:not(:disabled)').forEach(cb => cb.checked = selectAll.checked);
+                });
+            }
+
+            document.addEventListener('change', function (e) {
+                if (!e.target.classList.contains('cb-item')) return;
+                const allEnabled = document.querySelectorAll('.cb-item:not(:disabled)');
+                const allChecked = document.querySelectorAll('.cb-item:not(:disabled):checked');
+                if (selectAll) selectAll.checked = allEnabled.length > 0 && allEnabled.length === allChecked.length;
+            });
+
+            // === Ký Duyệt hàng loạt ===
+            if (btnBatchApprove) {
+                btnBatchApprove.addEventListener('click', function () {
+                    const selected = document.querySelectorAll('.cb-item:checked:not(:disabled)');
+                    if (selected.length === 0) {
+                        alert('Vui lòng chọn ít nhất một văn bằng để duyệt.');
+                        return;
+                    }
+
+                    if (!confirm(`Bạn có chắc chắn muốn duyệt và ký số phát hành ${selected.length} văn bằng đã chọn?`)) return;
+
+                    const selectedIds = Array.from(selected).map(cb => parseInt(cb.value));
+                    const originalBtnText = btnBatchApprove.innerHTML;
+                    btnBatchApprove.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang ký duyệt...';
+                    btnBatchApprove.disabled = true;
+
+                    if (window.showLoading) {
+                        window.showLoading('Đang ký số RSA và duyệt văn bằng...', 'Hệ thống đang tiến hành băm SHA-256 và ký số bảo mật cho các văn bằng đã chọn.');
+                    }
+
+                    fetch('/VanBangChungChi/BatchApproveAndSign', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': getToken()
+                        },
+                        body: JSON.stringify(selectedIds)
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (window.hideLoading) window.hideLoading();
+                        btnBatchApprove.innerHTML = originalBtnText;
+                        btnBatchApprove.disabled = false;
+
+                        for (const result of data.results || []) {
+                            const cell = document.getElementById('action-' + result.id);
+                            if (result.success) {
+                                markRowApproved(result.id, '', result.signedFilePath);
+                            } else if (cell) {
+                                let note = cell.querySelector('.sign-error');
+                                if (!note) {
+                                    note = document.createElement('small');
+                                    note.className = 'sign-error d-block text-danger text-wrap';
+                                    cell.appendChild(note);
+                                }
+                                note.textContent = result.message;
+                            }
+                        }
+                        if (selectAll) selectAll.checked = false;
+                        showAlert(data.message, data.success);
+                    })
+                    .catch(error => {
+                        if (window.hideLoading) window.hideLoading();
+                        btnBatchApprove.innerHTML = originalBtnText;
+                        btnBatchApprove.disabled = false;
+                        showAlert('Có lỗi hệ thống xảy ra: ' + error.message, false);
+                    });
+                });
+            }
+        });
+    </script>
+}

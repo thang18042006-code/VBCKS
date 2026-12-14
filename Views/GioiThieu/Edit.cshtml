@@ -1,0 +1,67 @@
+@model HeThongVanBangSo.Models.MucGioiThieu
+
+@{
+    ViewData["Title"] = "Chỉnh Sửa Mục Giới Thiệu - Admin";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="fw-bold text-primary mb-1"><i class="bi bi-pencil-square me-2"></i> Chỉnh Sửa Mục Giới Thiệu</h4>
+                        <p class="text-muted small mb-0">Cập nhật nội dung cho trang Giới thiệu trên Header.</p>
+                    </div>
+                    <a href="/GioiThieu" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Quay Lại
+                    </a>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="MaMuc" />
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="TieuDe" class="form-label fw-bold"></label> <span class="text-danger">*</span>
+                            <input asp-for="TieuDe" class="form-control form-control-lg" required />
+                            <span asp-validation-for="TieuDe" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="IconClass" class="form-label fw-bold"></label>
+                                <input asp-for="IconClass" class="form-control" />
+                                <div class="form-text">Biểu tượng Bootstrap Icons</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ThuTu" class="form-label fw-bold"></label>
+                                <input asp-for="ThuTu" type="number" class="form-control" />
+                                <div class="form-text">Số thứ tự sắp xếp trên trang</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NoiDung" class="form-label fw-bold"></label> <span class="text-danger">*</span>
+                            <textarea asp-for="NoiDung" class="form-control" rows="8" required></textarea>
+                            <span asp-validation-for="NoiDung" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4 form-check form-switch">
+                            <input asp-for="TrangThai" class="form-check-input" type="checkbox" id="flexSwitchCheckChecked">
+                            <label class="form-check-label fw-semibold" for="flexSwitchCheckChecked">Hiển thị công khai lên website</label>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="/GioiThieu" class="btn btn-light px-4">Hủy Bỏ</a>
+                            <button type="submit" class="btn btn-primary px-4 fw-bold">
+                                <i class="bi bi-check-circle me-1"></i> Cập Nhật Thay Đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,90 @@
+@model NguoiNhan
+@{
+    ViewData["Title"] = "Văn bằng của tôi";
+    var requests = (List<YeuCauCapPhat>)ViewBag.Requests;
+    var active = Model.DanhSachHoSo.Where(h => h.TrangThai && h.DonViPhatHanh?.TrangThaiHoatDong == true)
+        .OrderByDescending(h => h.NamTotNghiep).ToList();
+}
+<section class="student-home">
+    <h1>Văn bằng của tôi</h1>
+    <div class="student-info mt-4">
+        <strong>@Model.HoTen</strong>
+        <div>Ngày sinh @Model.NgaySinh.ToString("dd/MM/yyyy") · CCCD •••• @(Model.SoCCCD.Length >= 4 ? Model.SoCCCD[^4..] : "—")</div>
+        <div>@Model.Email</div>
+    </div>
+    @if (TempData["SuccessMessage"] != null) { <p role="status" class="alert alert-success">@TempData["SuccessMessage"]</p> }
+    @if (TempData["ErrorMessage"] != null) { <p role="alert" class="alert alert-danger">@TempData["ErrorMessage"]</p> }
+    <h2>Hồ sơ tốt nghiệp</h2>
+    @if (active.Count == 0) { <p>Chưa có hồ sơ đang hoạt động. Hãy liên hệ phòng đào tạo.</p> }
+    @foreach (var h in active)
+    {
+        var doc = Model.DanhSachVanBang.FirstOrDefault(v => v.MaDonVi == h.MaDonVi && v.TenVanBang == h.TenVanBang &&
+            v.TrangThai != "THU_HOI" && v.TrangThaiDuyet != TrangThaiPhanLuong.ThuHoi);
+        <article class="surface degree-row">
+            <div>
+                <h3>@h.TenVanBang</h3>
+                <div>@h.DonViPhatHanh?.TenDonVi</div>
+                <small>Mã sinh viên @(h.MaSinhVien ?? "—") · Năm tốt nghiệp @(h.NamTotNghiep?.ToString() ?? "—") · Xếp loại @(h.XepLoai ?? "—")</small>
+                @if (!string.IsNullOrWhiteSpace(h.DonViPhatHanh?.Email))
+                {
+                    <a class="small" href="mailto:@(h.DonViPhatHanh.Email)?subject=@Uri.EscapeDataString("Đề nghị điều chỉnh họ tên trong hồ sơ tốt nghiệp")">Đề nghị trường sửa họ tên qua email</a>
+                }
+                else
+                {
+                    <small>Để sửa họ tên, hãy liên hệ phòng đào tạo của trường.</small>
+                }
+            </div>
+            @if (doc != null)
+            {
+                <span class="state @(doc.TrangThaiDuyet == TrangThaiPhanLuong.DaBanHanh ? "issued" : "pending")">
+                    @(doc.TrangThaiDuyet == TrangThaiPhanLuong.DaBanHanh ? "Đã cấp" : "Đang trình ký")
+                </span>
+            }
+            else if (requests.Any(y => y.MaHoSo == h.MaHoSo && y.TrangThai == "CHO_DUYET"))
+            {
+                <span class="state pending">Chờ duyệt</span>
+            }
+            else
+            {
+                <form asp-action="Create" method="post">
+                    <input type="hidden" name="maHoSo" value="@h.MaHoSo" />
+                    <button type="submit" class="btn btn-primary">Yêu cầu cấp phát</button>
+                </form>
+            }
+        </article>
+    }
+    <h2>Văn bằng đã cấp</h2>
+    @{ var certificates = Model.DanhSachVanBang.Where(v => v.TrangThaiDuyet is TrangThaiPhanLuong.DaBanHanh or TrangThaiPhanLuong.ThuHoi).OrderByDescending(v => v.NgayCap).ToList(); }
+    @if (!certificates.Any()) { <p>Chưa có văn bằng đã ký.</p> }
+    @foreach (var v in certificates)
+    {
+        <article class="surface degree-row">
+            <div><h3>@v.TenVanBang</h3>@v.DonViPhatHanh?.TenDonVi<small>@v.SoHieu · Cấp ngày @v.NgayCap.ToString("dd/MM/yyyy")</small></div>
+            @if (v.TrangThaiDuyet == TrangThaiPhanLuong.ThuHoi || v.TrangThai == "THU_HOI")
+            {
+                <span class="state revoked">Đã thu hồi</span>
+            }
+            else if (!((HashSet<long>)ViewBag.AvailablePdfs).Contains(v.MaVanBang))
+            {
+                <span>Chưa có tệp PDF</span>
+            }
+            else
+            {
+                <a class="btn btn-outline-primary" asp-action="DownloadCertificate" asp-route-id="@v.MaVanBang"><i class="bi bi-download me-1"></i> Tải PDF đã ký</a>
+            }
+        </article>
+    }
+    <h2>Lịch sử yêu cầu</h2>
+    @if (!requests.Any()) { <p>Chưa có yêu cầu cấp phát.</p> }
+    @foreach (var y in requests)
+    {
+        <article class="degree-row surface">
+            <div>
+                <h3>@y.TenVanBang</h3>
+                <small>@y.DonViPhatHanh?.TenDonVi · @y.NgayYeuCau.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                @if (y.TrangThai == "TU_CHOI") { <div class="text-danger">@y.LyDoTuChoi</div> }
+            </div>
+            <strong>@(y.TrangThai switch { "CHO_DUYET" => "Chờ duyệt", "DA_DUYET" => "Đã duyệt yêu cầu", "TU_CHOI" => "Từ chối", _ => y.TrangThai })</strong>
+        </article>
+    }
+</section>

@@ -1,0 +1,153 @@
+@model IEnumerable<HeThongVanBangSo.Models.VanBangChungChi>
+@using HeThongVanBangSo.Models
+@{
+    ViewData["Title"] = "Sổ văn bằng";
+    var records = Model?.ToList() ?? new List<VanBangChungChi>();
+    string Status(VanBangChungChi v) => v.TrangThai == "THU_HOI" ? "Đã thu hồi" : v.TrangThaiDuyet switch
+    {
+        TrangThaiPhanLuong.DaBanHanh => "Đã ban hành",
+        TrangThaiPhanLuong.DuThao => "Dự thảo",
+        TrangThaiPhanLuong.ThuHoi => "Đã thu hồi",
+        TrangThaiPhanLuong.ChoKyNhay => "Chờ ký nháy",
+        TrangThaiPhanLuong.ChoKyChinhThuc => "Chờ ký chính thức",
+        _ => "Khác"
+    };
+    var metrics = new[] {
+        ("Tổng văn bằng", "collection", records.Count),
+        ("Đã ban hành", "patch-check", records.Count(x => Status(x) == "Đã ban hành")),
+        ("Dự thảo", "file-earmark-text", records.Count(x => Status(x) == "Dự thảo")),
+        ("Đã thu hồi", "x-circle", records.Count(x => Status(x) == "Đã thu hồi"))
+    };
+}
+<div class="register">
+    <div class="page-title">
+        <h1>Sổ văn bằng</h1>
+        <a href="/VanBangChungChi/Create" class="btn btn-primary"><i class="bi bi-plus-lg me-2"></i>Cấp phát mới</a>
+    </div>
+    <div class="metrics">
+        @foreach (var (name, icon, count) in metrics)
+        {
+            <div class="surface"><i class="bi bi-@icon"></i>@name<strong>@count</strong></div>
+        }
+    </div>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <div>@TempData["SuccessMessage"]</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <div>@TempData["ErrorMessage"]</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+
+    <section class="surface records" aria-label="Danh sách văn bằng">
+        <div class="filters">
+            <input type="search" class="form-control" aria-label="Tìm theo số hiệu hoặc họ tên" placeholder="Tìm số hiệu, họ tên…" id="query" />
+            <select class="form-select" id="status" aria-label="Trạng thái">
+                <option value="">Mọi trạng thái</option>
+                @foreach (var state in records.Select(Status).Distinct().OrderBy(x => x))
+                {
+                    <option>@state</option>
+                }
+            </select>
+            @if (User.IsInRole("Admin"))
+            {
+                <select class="form-select" id="unit" aria-label="Đơn vị cấp">
+                    <option value="">Mọi đơn vị</option>
+                    @foreach (var unit in records.Select(x => x.DonViPhatHanh?.TenDonVi).Where(x => !string.IsNullOrEmpty(x)).Distinct().OrderBy(x => x))
+                    {
+                        <option>@unit</option>
+                    }
+                </select>
+            }
+            <select class="form-select" id="year" aria-label="Năm tốt nghiệp">
+                <option value="">Mọi năm TN</option>
+                @foreach (var year in records.Select(x => x.NamTotNghiep).Where(x => x.HasValue).Distinct().OrderByDescending(x => x))
+                {
+                    <option>@year</option>
+                }
+            </select>
+            <button type="button" id="reset" class="btn btn-light" title="Xóa bộ lọc" aria-label="Xóa bộ lọc"><i class="bi bi-arrow-counterclockwise"></i></button>
+        </div>
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Văn bằng</th><th>Người nhận</th>
+                    @if (User.IsInRole("Admin")) { <th>Đơn vị cấp</th> }
+                    <th>Ngày cấp</th><th>Trạng thái</th><th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in records)
+            {
+                var state = Status(item);
+                var id = item.NguoiNhan?.SoCCCD;
+                var tone = state switch { "Đã ban hành" => "issued", "Đã thu hồi" => "revoked", _ => "pending" };
+                <tr data-status="@state" data-year="@item.NamTotNghiep" data-query="@item.SoHieu @item.NguoiNhan?.HoTen @item.TenVanBang">
+                    <td><strong>@item.TenVanBang</strong><small>@item.SoHieu</small></td>
+                    <td data-label="Người nhận">
+                        <div>@item.NguoiNhan?.HoTen
+                            @if (id?.Length > 4) { <small>CCCD •••• @id.Substring(id.Length - 4)</small> }
+                            @if (item.NamTotNghiep != null || !string.IsNullOrEmpty(item.XepLoai))
+                            {
+                                <small>@item.XepLoai @item.NamTotNghiep</small>
+                            }
+                        </div>
+                    </td>
+                    @if (User.IsInRole("Admin")) { <td data-label="Đơn vị cấp" class="unit">@item.DonViPhatHanh?.TenDonVi</td> }
+                    <td data-label="Ngày cấp">@item.NgayCap.ToString("dd/MM/yyyy")</td>
+                    <td data-label="Trạng thái"><span class="state @tone">@state</span></td>
+                    <td><div class="record-actions">
+<a href="/VanBangChungChi/Details/@item.MaVanBang" class="btn btn-sm btn-outline-primary" title="Xem chi tiết">
+                                <i class="bi bi-eye me-1"></i>Chi tiết
+                            </a>
+
+                            @if (item.TrangThaiDuyet == TrangThaiPhanLuong.DuThao)
+                            {
+                                <form action="/VanBangChungChi/ApproveAndSign/@item.MaVanBang" method="post" class="d-inline ms-1" onsubmit="return confirm('Xác nhận phê duyệt và ký số điện tử cho văn bằng này?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-primary fw-semibold" title="Ký số ban hành">
+                                        <i class="bi bi-pen me-1"></i>Ký duyệt
+                                    </button>
+                                </form>
+                                
+                                @if (!string.IsNullOrEmpty(item.FilePath_Draft))
+                                {
+                                    <a href="@item.FilePath_Draft" target="_blank" class="btn btn-sm btn-outline-secondary ms-1" title="Xem bản nháp">
+                                        <i class="bi bi-file-pdf"></i>
+                                    </a>
+                                }
+                            }
+                            else if (item.TrangThaiDuyet == TrangThaiPhanLuong.DaBanHanh && !string.IsNullOrEmpty(item.FilePath_Signed))
+                            {
+                                <a href="@item.FilePath_Signed" target="_blank" class="btn btn-sm btn-success fw-semibold ms-1" title="Tải văn bằng đã ký số">
+                                    <i class="bi bi-file-earmark-pdf-fill me-1"></i>Đã ký
+                                </a>
+                            }
+                    </div></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <p id="empty" class="p-4 text-center" hidden>Không có văn bằng phù hợp.</p>
+        <div class="pager">
+            <span id="range" role="status"></span>
+            <select id="size" class="form-select" aria-label="Số dòng mỗi trang">
+                <option value="10">10 dòng</option><option value="25">25 dòng</option><option value="50">50 dòng</option>
+            </select>
+            <button class="btn btn-light" id="prev" aria-label="Trang trước"><i class="bi bi-chevron-left"></i></button>
+            <button class="btn btn-light" id="next" aria-label="Trang sau"><i class="bi bi-chevron-right"></i></button>
+        </div>
+    </section>
+</div>
+@section Scripts {
+    <script src="~/js/register.js" asp-append-version="true"></script>
+}

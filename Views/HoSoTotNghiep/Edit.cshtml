@@ -1,0 +1,17 @@
+@model HeThongVanBangSo.Models.HoSoTotNghiepFormViewModel
+@{ ViewData["Title"] = "Sửa Hồ Sơ Tốt Nghiệp"; }
+<div class="form-section mt-3">
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark"><h5 class="mb-0">Sửa Hồ Sơ Tốt Nghiệp</h5></div>
+        <div class="card-body">
+            <form method="post" asp-action="Edit" asp-route-id="@Model.MaHoSo">
+                <partial name="_Form" model="Model" />
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <a href="/HoSoTotNghiep?maNguoiNhan=@Model.MaNguoiNhan" class="btn btn-outline-secondary">← Quay lại</a>
+                    <button type="submit" class="btn btn-warning">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

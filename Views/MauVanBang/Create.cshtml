@@ -1,0 +1,107 @@
+@model HeThongVanBangSo.Models.MauVanBang
+
+@{
+    ViewData["Title"] = "Thêm Mẫu Văn Bằng";
+    var donVis = ViewBag.DonVis as List<HeThongVanBangSo.Models.DonViPhatHanh> ?? new();
+}
+
+<div class="form-section mt-3">
+    <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-header bg-primary text-white py-3 px-4 rounded-top-4">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-plus-circle me-2"></i>Thêm Mẫu Văn Bằng Mới</h5>
+        </div>
+        <div class="card-body p-4">
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <li>@e.ErrorMessage</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+                    @* Đơn vị *@
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Đơn vị phát hành <span class="text-danger">*</span></label>
+                        <select name="MaDonVi" class="form-select" required>
+                            <option value="">-- Chọn đơn vị --</option>
+                            @foreach (var dv in donVis)
+                            {
+                                <option value="@dv.MaDonVi">@dv.TenDonVi (@dv.MaCode)</option>
+                            }
+                        </select>
+                    </div>
+
+                    @* Trạng thái *@
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" name="TrangThai" id="chkTrangThai" value="true" checked />
+                            <label class="form-check-label fw-semibold" for="chkTrangThai">Kích hoạt ngay (Đang sử dụng)</label>
+                        </div>
+                    </div>
+
+                    @* Tên mẫu *@
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tên mẫu văn bằng <span class="text-danger">*</span></label>
+                        <input asp-for="TenMau" class="form-control" placeholder="VD: Mẫu Bằng Kỹ sư CNTT" required />
+                        <span asp-validation-for="TenMau" class="field-validation-error"></span>
+                        <small class="text-muted">Tên nội bộ để phân biệt các mẫu với nhau.</small>
+                    </div>
+
+                    @* Tên văn bằng khi cấp *@
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tên văn bằng khi cấp <span class="text-danger">*</span></label>
+                        <input asp-for="TenVanBang" class="form-control" placeholder="VD: Bằng Kỹ sư Công nghệ Thông tin" required />
+                        <span asp-validation-for="TenVanBang" class="field-validation-error"></span>
+                        <small class="text-muted">Tên hiển thị trong dropdown khi lập hồ sơ tốt nghiệp.</small>
+                    </div>
+
+                    @* Mô tả *@
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Mô tả (tùy chọn)</label>
+                        <input asp-for="MoTa" class="form-control" placeholder="VD: Áp dụng từ khóa 2020 trở đi" />
+                        <span asp-validation-for="MoTa" class="field-validation-error"></span>
+                    </div>
+
+                    @* Upload Word *@
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-file-earmark-word text-primary me-1"></i>
+                            File mẫu Word (.docx / .doc)
+                        </label>
+                        <input type="file" name="fileWord" class="form-control" accept=".docx,.doc" />
+                        <small class="text-muted">Tối đa 20 MB. Để trống nếu chưa có file.</small>
+                    </div>
+
+                    @* Upload PDF *@
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
+                            File mẫu PDF (.pdf)
+                        </label>
+                        <input type="file" name="filePdf" class="form-control" accept=".pdf" />
+                        <small class="text-muted">Tối đa 20 MB. Để trống nếu chưa có file.</small>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+                <div class="d-flex justify-content-between">
+                    <a href="/MauVanBang" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+                    </a>
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-save me-1"></i> Lưu mẫu văn bằng
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

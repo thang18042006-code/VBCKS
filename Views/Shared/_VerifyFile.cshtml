@@ -1,0 +1,12 @@
+<form class="surface verify" asp-action="TraCuuByFile" asp-controller="Home" method="post" enctype="multipart/form-data" data-loading-text="Đang xác thực văn bằng…">
+    <label class="upload-target" for="certificate-file">
+        <input id="certificate-file" class="visually-hidden" type="file" name="fileVanBang" accept=".pdf" aria-describedby="file-help file-error" required />
+        <i class="bi bi-cloud-arrow-up"></i>
+        <strong id="file-label" aria-live="polite">Kéo thả văn bằng vào đây</strong>
+        <span id="file-help">Tệp PDF · Tối đa 10 MB</span>
+        <span class="choose-file">Chọn tệp PDF</span>
+    </label>
+    <div class="text-danger small" id="file-error" role="alert"></div>
+    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-shield-check me-2"></i>Xác thực văn bằng</button>
+</form>
+<script src="~/js/verify.js" asp-append-version="true" defer></script>

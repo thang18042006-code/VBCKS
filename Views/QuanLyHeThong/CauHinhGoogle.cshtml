@@ -1,0 +1,207 @@
+@model HeThongVanBangSo.Models.CauHinhGoogleViewModel
+
+@{
+    ViewData["Title"] = "Cấu Hình Đăng Nhập Google - Quản Trị Hệ Thống";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary fw-bold mb-1">
+                <i class="bi bi-google text-danger me-2"></i> Cấu Hình Đăng Nhập Google (OAuth 2.0)
+            </h2>
+            <p class="text-muted mb-0">Quản trị trực tiếp thông số tích hợp đăng nhập tài khoản Google mà không cần can thiệp mã nguồn.</p>
+        </div>
+        <div>
+            @if (Model.DaCauHinh)
+            {
+                <span class="badge bg-success-subtle text-success border border-success px-3 py-2 fs-6 rounded-pill">
+                    <i class="bi bi-check-circle-fill me-1"></i> Đã cấu hình Google
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-warning-subtle text-dark border border-warning px-3 py-2 fs-6 rounded-pill">
+                    <i class="bi bi-lightning-charge-fill me-1 text-warning"></i> Chưa cấu hình Google
+                </span>
+            }
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2 fs-5 align-middle"></i>
+            <span>@TempData["SuccessMessage"]</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5 align-middle"></i>
+            <span>@TempData["ErrorMessage"]</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- CỘT FORM ĐIỀN THÔNG TIN -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                    <h5 class="fw-bold text-dark mb-1">Thông Số Khóa API Google</h5>
+                    <p class="text-muted small mb-0">Điền Client ID và Client Secret được cấp từ Google Cloud Console.</p>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="CauHinhGoogle" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-bold text-dark mb-0">Google Client ID</label>
+                                @if (!string.IsNullOrWhiteSpace(Model.ClientId))
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        <i class="bi bi-check-circle-fill"></i> Đã cấu hình
+                                    </span>
+                                }
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-person-badge"></i></span>
+                                <input type="text" asp-for="ClientId" class="form-control font-monospace" placeholder="Ví dụ: 123456789-xxxxxxxx.apps.googleusercontent.com" />
+                            </div>
+                            <div class="form-text">Mã định danh ứng dụng của bạn do Google cấp.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label fw-bold text-dark mb-0">Google Client Secret</label>
+                                @if (Model.DaCauHinh)
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        <i class="bi bi-shield-check"></i> Đã lưu khóa bí mật
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary border">
+                                        <i class="bi bi-shield-slash"></i> Chưa có khóa
+                                    </span>
+                                }
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted"><i class="bi bi-key-fill"></i></span>
+                                <input type="password" id="clientSecretInput" name="ClientSecret" value="" class="form-control font-monospace" placeholder="Để trống để giữ cấu hình hiện có" autocomplete="off" />
+                                <button class="btn btn-outline-secondary" type="button" id="btnToggleSecret" title="Hiện/Ẩn Secret">
+                                    <i class="bi bi-eye" id="eyeIcon"></i>
+                                </button>
+                            </div>
+                            <div class="form-text">
+                                Khóa bí mật dùng để xác thực giữa máy chủ và Google (lưu trong file cấu hình máy chủ <code>appsettings.Local.json</code>). Biểu tượng con mắt chỉ hiện nội dung vừa nhập. Khóa đã lưu không được gửi về trình duyệt.
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                            <button type="submit" class="btn btn-primary fw-bold px-4 py-2 shadow-sm d-flex align-items-center gap-2">
+                                <i class="bi bi-floppy-fill"></i> Lưu Cấu Hình Google
+                            </button>
+                            <a href="/Account/Login" target="_blank" class="btn btn-outline-dark px-3 py-2 d-flex align-items-center gap-2">
+                                <i class="bi bi-box-arrow-up-right"></i> Kiểm Tra Trang Login
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="mt-4 pt-3 border-top">
+                        <form asp-action="DatLaiGoogleDev" method="post" onsubmit="return confirm('Bạn có muốn xóa cấu hình đăng nhập Google?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i> Gỡ cấu hình Google
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT HƯỚNG DẪN & ĐƯỜNG DẪN LẤY MÃ (HELPER CARD) -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 h-100 bg-light">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-3">
+                        <i class="bi bi-compass text-primary me-2"></i> Đường Dẫn & Hướng Dẫn Lấy Mã
+                    </h5>
+
+                    <!-- LINK GOOGLE CONSOLE -->
+                    <div class="p-3 bg-white rounded-3 border mb-3">
+                        <label class="small text-muted fw-bold d-block mb-1">TRANG QUẢN TRỊ GOOGLE CLOUD</label>
+                        <a href="@Model.ConsoleUrl" target="_blank" rel="noopener noreferrer" class="btn btn-danger w-100 fw-bold d-flex align-items-center justify-content-center gap-2 py-2">
+                            <i class="bi bi-box-arrow-up-right"></i> Mở Google Cloud Console
+                        </a>
+                        <small class="text-muted d-block mt-2 text-center">Bấm nút trên để mở trang tạo OAuth Client ID của Google</small>
+                    </div>
+
+                    <!-- THÔNG SỐ CẦN ĐIỀN TRÊN GOOGLE -->
+                    <div class="p-3 bg-white rounded-3 border mb-3">
+                        <label class="small text-muted fw-bold d-block mb-1">1. Authorized JavaScript Origins</label>
+                        <div class="input-group input-group-sm mb-2">
+                            <input type="text" class="form-control font-monospace bg-light" id="txtOrigin" value="@Model.OriginUri" readonly />
+                            <button class="btn btn-outline-primary" type="button" onclick="copyText('txtOrigin')">
+                                <i class="bi bi-clipboard"></i> Sao chép
+                            </button>
+                        </div>
+
+                        <label class="small text-muted fw-bold d-block mb-1 mt-3">2. Authorized Redirect URIs (Bắt Buộc)</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control font-monospace bg-light" id="txtRedirect" value="@Model.RedirectUri" readonly />
+                            <button class="btn btn-outline-primary" type="button" onclick="copyText('txtRedirect')">
+                                <i class="bi bi-clipboard"></i> Sao chép
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- HƯỚNG DẪN 3 BƯỚC -->
+                    <div class="p-3 bg-white rounded-3 border">
+                        <h6 class="fw-bold text-dark mb-2 small"><i class="bi bi-list-check text-success me-1"></i> 3 Bước Nhanh:</h6>
+                        <ol class="small text-secondary ps-3 mb-0">
+                            <li class="mb-1">Vào Google Cloud ➔ Bấm <strong>Create Credentials</strong> ➔ Chọn <strong>OAuth client ID</strong>.</li>
+                            <li class="mb-1">Chọn loại <strong>Web application</strong>, dán 2 đường link ở trên vào đúng 2 ô tương ứng.</li>
+                            <li>Bấm <strong>Create</strong> ➔ Copy <code>Client ID</code> & <code>Client Secret</code> dán vào form bên cạnh và bấm <strong>Lưu Cấu Hình</strong>.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyText(elementId) {
+            const input = document.getElementById(elementId);
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value);
+            alert("Đã sao chép đường dẫn: " + input.value);
+        }
+
+        const btnToggleSecret = document.getElementById('btnToggleSecret');
+        const clientSecretInput = document.getElementById('clientSecretInput');
+        const eyeIcon = document.getElementById('eyeIcon');
+
+        if (btnToggleSecret && clientSecretInput && eyeIcon) {
+            btnToggleSecret.addEventListener('click', function() {
+                if (clientSecretInput.type === 'password') {
+                    clientSecretInput.type = 'text';
+                    eyeIcon.classList.remove('bi-eye');
+                    eyeIcon.classList.add('bi-eye-slash');
+                } else {
+                    clientSecretInput.type = 'password';
+                    eyeIcon.classList.remove('bi-eye-slash');
+                    eyeIcon.classList.add('bi-eye');
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,212 @@
+@using Microsoft.AspNetCore.Identity
+@using HeThongVanBangSo.Models
+@inject SignInManager<NguoiDung> SignInManager
+@inject UserManager<NguoiDung> UserManager
+@inject HeThongVanBangSo.Services.RegistrationPolicy Registration
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - VBCC | Hệ Thống Quản Lý Văn Bằng Chứng Chỉ</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <!-- Site Custom CSS -->
+    <link href="~/css/site.css" rel="stylesheet" />
+    <link href="~/css/portal.css" asp-append-version="true" rel="stylesheet" />
+</head>
+@{
+    var staff = User.IsInRole("Admin") || User.IsInRole("NhanVien") || User.IsInRole("Approver");
+    var admin = User.IsInRole("Admin");
+    var workspace = staff && ViewContext.RouteData.Values["controller"]?.ToString() is not ("Home" or "Account")
+        && !(ViewContext.RouteData.Values["controller"]?.ToString() is "GioiThieu" or "ThongBao" or "Video" && ViewContext.RouteData.Values["action"]?.ToString() is "Index" or "Details");
+}
+<body class="@(workspace ? "workspace" : "public-site")">
+<a class="visually-hidden-focusable" href="#content">Đến nội dung chính</a>
+<header class="portal-head">
+    <div class="portal-bar">
+        <button type="button" class="btn nav-trigger" data-bs-toggle="offcanvas" data-bs-target="#navigation" aria-controls="navigation" aria-label="Mở menu" aria-expanded="false"><i class="bi bi-list"></i></button>
+        @if (workspace)
+        {
+            <button class="btn rail-toggle" type="button" aria-label="Ẩn hoặc hiện thanh điều hướng" aria-controls="navigation" aria-expanded="true"><i class="bi bi-layout-sidebar"></i></button>
+        }
+        <a class="brand" href="/" aria-label="VBCC, trang chủ"><i class="bi bi-mortarboard-fill"></i>VBCC</a>
+        <nav id="navigation" class="offcanvas-xl offcanvas-start" tabindex="-1" aria-label="Điều hướng">
+            <div class="offcanvas-header"><strong>Điều hướng</strong><button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#navigation" aria-label="Đóng"></button></div>
+            <div class="offcanvas-body">
+            @if (workspace)
+            {
+                <small>Nghiệp vụ</small>
+                <a href="/VanBangChungChi"><i class="bi bi-grid"></i>Sổ văn bằng</a>
+                <a href="/VanBangChungChi/Create"><i class="bi bi-plus-square"></i>Cấp phát mới</a>
+                <a href="/VanBangChungChi/ApprovalList"><i class="bi bi-pen"></i>Ký duyệt</a>
+                @if (admin || User.IsInRole("NhanVien"))
+                {
+                    <a href="/NguoiNhan"><i class="bi bi-people"></i>Quản lý sinh viên</a>
+                    <a href="/HoSoTotNghiep"><i class="bi bi-mortarboard"></i>Hồ sơ tốt nghiệp</a>
+                    <a href="/YeuCauCapPhat/QuanLy"><i class="bi bi-inbox"></i>Yêu cầu cấp phát</a>
+                }
+                @if (admin)
+                {
+                    <a href="/MauVanBang"><i class="bi bi-file-earmark-text"></i>Mẫu văn bằng</a>
+                    <a href="/DonViPhatHanh"><i class="bi bi-buildings"></i>Đơn vị phát hành</a>
+                    <small>Quản trị</small>
+                    <a href="/QuanLyNguoiDung"><i class="bi bi-person-gear"></i>Tài khoản</a>
+                    <a href="/LichSuKiemTra"><i class="bi bi-clock-history"></i>Lịch sử tra cứu</a>
+                    @if (Registration.EmailOtpEnabled)
+                    {
+                        <a href="/QuanLyHeThong/CauHinhEmail"><i class="bi bi-envelope"></i>Gửi email OTP</a>
+                    }
+                    <a href="/QuanLyHeThong/CauHinhGoogle"><i class="bi bi-google"></i>Đăng nhập Google</a>
+                    <a href="/ThongBao/QuanLy"><i class="bi bi-bell"></i>Thông báo</a>
+                    <a href="/Video/QuanLy"><i class="bi bi-camera-video"></i>Video hướng dẫn</a>
+                    <a href="/GioiThieu/QuanLy"><i class="bi bi-info-circle"></i>Giới thiệu</a>
+                    <a href="/api/signature/getkey?maDonVi=101" target="_blank" rel="noopener"><i class="bi bi-code-slash"></i>API ký số</a>
+                }
+                <small>Cổng thông tin</small>
+                <a href="/"><i class="bi bi-house"></i>Trang chủ</a>
+                <a href="/Home/TraCuu"><i class="bi bi-search"></i>Tra cứu</a>
+            }
+            else
+            {
+                <a href="/">Trang chủ</a>
+                <a href="/Home/TraCuu">Tra cứu</a>
+                <a href="/GioiThieu">Giới thiệu</a>
+                <a href="/ThongBao">Thông báo</a>
+                <a href="/Video">Hướng dẫn</a>
+                @if (User.IsInRole("ChuVanBang"))
+                {
+                    <a href="/YeuCauCapPhat">Văn bằng của tôi</a>
+                }
+                @if (staff)
+                {
+                    <a href="/VanBangChungChi"><i class="bi bi-grid"></i>Quản trị</a>
+                }
+            }
+            </div>
+        </nav>
+        <div class="account-area">
+            <div class="d-flex align-items-center gap-2">
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    var currentUser = await UserManager.GetUserAsync(User);
+                    <div class="dropdown">
+                        <button class="btn btn-light account-btn dropdown-toggle d-flex align-items-center gap-2 border shadow-sm" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle fs-5 text-primary"></i>
+                            <span class="fw-semibold">@(currentUser?.HoTen ?? User.Identity?.Name)</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li><span class="dropdown-item-text text-muted small">Quyền: @(User.IsInRole("Admin") ? "Quản trị viên" : (User.IsInRole("NhanVien") ? "Nhân viên đơn vị" : "Chủ văn bằng"))</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                    <i class="bi bi-person-gear me-2"></i> Thông tin tài khoản
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">
+                                    <i class="bi bi-key me-2"></i> Đổi mật khẩu
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a href="/Account/Login" class="btn btn-primary">
+                        Đăng nhập
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</header>
+<main role="main" id="content">
+    @RenderBody()
+</main>
+<footer class="portal-foot">
+    <span>© @DateTime.Now.Year VBCC · Quản lý văn bằng và chứng chỉ</span>
+    @if (!workspace)
+    {
+        <div><a href="/GioiThieu">Giới thiệu</a><a href="/Video">Hướng dẫn</a><a href="https://dichvucong.gov.vn" rel="noopener">Dịch vụ công</a></div>
+    }
+</footer>
+<script src="~/js/directory-filter.js" asp-append-version="true" defer></script>
+<script src="~/js/navigation.js" asp-append-version="true" defer></script>
+    <!-- GLOBAL LOADING OVERLAY (SỬ DỤNG LOADING.GIF) -->
+    <div id="vbcc-global-loading" class="vbcc-loading-overlay" aria-hidden="true" role="status">
+        <div class="vbcc-loading-card">
+            <img src="~/images/loading.gif" alt="Đang xử lý..." class="vbcc-loading-gif" />
+            <div class="vbcc-loading-text" id="vbcc-loading-title">Đang xử lý, vui lòng chờ...</div>
+            <div class="vbcc-loading-subtext" id="vbcc-loading-subtitle">Hệ thống đang kết nối và xử lý dữ liệu an toàn</div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // HÀM HIỂN THỊ VÀ ẨN LOADING TOÀN CỤC (GLOBAL LOADING)
+        window.showLoading = function (title, subtitle) {
+            var overlay = document.getElementById('vbcc-global-loading');
+            var titleEl = document.getElementById('vbcc-loading-title');
+            var subEl = document.getElementById('vbcc-loading-subtitle');
+            if (overlay) {
+                if (titleEl) titleEl.textContent = title || 'Đang xử lý, vui lòng chờ...';
+                if (subEl) subEl.textContent = subtitle || 'Hệ thống đang kết nối và xử lý dữ liệu an toàn';
+                overlay.classList.add('active');
+                overlay.setAttribute('aria-hidden', 'false');
+            }
+        };
+
+        window.hideLoading = function () {
+            var overlay = document.getElementById('vbcc-global-loading');
+            if (overlay) {
+                overlay.classList.remove('active');
+                overlay.setAttribute('aria-hidden', 'true');
+            }
+        };
+
+        // Ẩn loading khi người dùng back/forward trình duyệt (BfCache)
+        window.addEventListener('pageshow', function () {
+            window.hideLoading();
+        });
+
+        // Tự động kích hoạt loading khi nộp (submit) form hợp lệ
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (e.defaultPrevented || !form || form.tagName !== 'FORM') return;
+            if (form.getAttribute('data-no-loading') !== null || form.target === '_blank') return;
+            if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
+
+            var title = form.getAttribute('data-loading-text') || 'Đang gửi dữ liệu và xử lý...';
+            var subtitle = form.getAttribute('data-loading-sub') || 'Vui lòng không tắt hoặc tải lại trang.';
+            window.showLoading(title, subtitle);
+        });
+
+        // Bắt sự kiện click các nút / liên kết có data-loading
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-loading]');
+            if (btn) {
+                var title = btn.getAttribute('data-loading-text') || 'Đang xử lý...';
+                var subtitle = btn.getAttribute('data-loading-sub') || 'Vui lòng chờ trong giây lát.';
+                window.showLoading(title, subtitle);
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

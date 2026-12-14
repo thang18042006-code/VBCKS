@@ -1,0 +1,25 @@
+@{
+    var tinh = Context.Request.Query["tinhThanh"].ToString();
+    var loai = Context.Request.Query["loaiDonVi"].ToString();
+}
+<div class="col-12 col-md-3">
+    <label class="visually-hidden" for="tinhThanh">Tỉnh, thành</label>
+    <select class="form-select" id="tinhThanh" name="tinhThanh">
+        <option value="">Tất cả tỉnh, thành</option>
+        @foreach (var ten in DanhMucDonVi.TinhThanh)
+        {
+            <option selected="@(tinh == ten)" value="@ten">@ten</option>
+        }
+        <option selected="@(tinh == "chua-ro")" value="chua-ro">Chưa có tỉnh, thành</option>
+    </select>
+</div>
+<div class="col-12 col-md-3">
+    <label class="visually-hidden" for="loaiDonVi">Loại đơn vị</label>
+    <select class="form-select" id="loaiDonVi" name="loaiDonVi">
+        <option value="">Tất cả loại đơn vị</option>
+        @foreach (var item in DanhMucDonVi.Loai)
+        {
+            <option selected="@(loai == item.Key)" value="@item.Key">@item.Value</option>
+        }
+    </select>
+</div>

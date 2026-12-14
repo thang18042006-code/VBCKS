@@ -1,0 +1,81 @@
+@model PagedList<HeThongVanBangSo.Models.NguoiNhan>
+
+@{
+    ViewData["Title"] = "Quản lý sinh viên";
+    var soHoSo = ViewBag.SoHoSo as Dictionary<long, int> ?? new Dictionary<long, int>();
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="container py-4"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-3">
+    <h2 class="text-primary">Danh sách sinh viên</h2>
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="d-flex gap-2 flex-wrap">
+        <a href="/NguoiNhan/NhapExcel" class="btn btn-outline-primary"><i class="bi bi-file-earmark-spreadsheet"></i> Nhập Excel</a>
+        <a href="/NguoiNhan/Create" class="btn btn-success">+ Thêm sinh viên</a></div>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null) { <div role="status" class="alert alert-success">@TempData["SuccessMessage"]</div> }
+<form method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-md-7">
+        <label class="visually-hidden" for="listSearch">Tìm theo họ tên, CCCD, email, mã sinh viên hoặc mã đơn vị</label>
+        <input id="listSearch" type="search" class="form-control" name="tuKhoa" value="@ViewBag.TuKhoa" placeholder="Tìm theo họ tên, CCCD, email, mã sinh viên hoặc mã đơn vị" />
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Tìm</button></div>
+    @if (!string.IsNullOrWhiteSpace((string?)ViewBag.TuKhoa)) { <div class="col-auto"><a asp-action="Index">Xóa bộ lọc</a></div> }
+    <div class="col-auto ms-auto text-secondary">@Model.Total sinh viên</div>
+</form>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Mã</th>
+                        <th>Họ Tên</th>
+                        <th>Số CCCD</th>
+                        <th>Ngày Sinh</th>
+                        <th>Email liên hệ</th>
+                        <th>Hồ sơ TN</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><strong>@item.MaNguoiNhan</strong></td>
+                                <td>@item.HoTen
+                                    @if (item.SoCCCD.StartsWith("000")) { <small class="badge text-bg-light border">Dữ liệu mẫu</small> }
+                                </td>
+                                <td>@item.SoCCCD</td>
+                                <td>@item.NgaySinh.ToString("dd/MM/yyyy")</td>
+                                <td>@item.Email</td>
+                                <td><a href="/HoSoTotNghiep?maNguoiNhan=@item.MaNguoiNhan" class="btn btn-sm btn-outline-primary">@(soHoSo.TryGetValue(item.MaNguoiNhan, out var c) ? c : 0) hồ sơ</a></td>
+                                <td class="btn-actions">
+                                    @if (isAdmin)
+                                    {
+                                        <a href="/NguoiNhan/Edit/@item.MaNguoiNhan" class="btn btn-sm btn-outline-warning">Sửa</a>
+                                        <a href="/HoSoTotNghiep/Create?maNguoiNhan=@item.MaNguoiNhan" class="btn btn-sm btn-outline-success">+ Hồ sơ TN</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Không có dữ liệu sinh viên nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+    <partial name="_Pages" model="Model" />
+</div>

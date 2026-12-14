@@ -1,0 +1,119 @@
+@model HeThongVanBangSo.Models.HoSoTotNghiepFormViewModel
+@using HeThongVanBangSo.Services
+@{
+    var donVis = ViewBag.DonVis as List<HeThongVanBangSo.Models.DonViPhatHanh> ?? new();
+    var maus = (ViewBag.Maus as List<HeThongVanBangSo.Models.MauOption> ?? new())
+        .Select(m => new { maDonVi = m.MaDonVi, tenVanBang = m.TenVanBang }).ToList();
+    string mausJson = System.Text.Json.JsonSerializer.Serialize(maus);
+    bool khoa = Model.DaBanHanh;
+    bool laEdit = Model.MaHoSo > 0;
+}
+
+@Html.AntiForgeryToken()
+<input type="hidden" name="maNguoiNhan" value="@Model.MaNguoiNhan" />
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors)) { <li>@e.ErrorMessage</li> }
+        </ul>
+    </div>
+}
+
+<div class="p-3 bg-light rounded mb-3">
+    <div class="fw-bold">@Model.HoTenNguoiNhan</div>
+    <small class="text-muted">CCCD: @Model.SoCCCD · Ngày sinh: @Model.NgaySinh.ToString("dd/MM/yyyy")</small>
+</div>
+
+@if (khoa)
+{
+    <div class="alert alert-warning">
+        Hồ sơ này đã có văn bằng được ban hành nên chỉ đổi được trạng thái. Muốn sửa xếp loại/năm tốt nghiệp, hãy thu hồi văn bằng trước.
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="MaSinhVien" class="form-label fw-semibold">Mã sinh viên tại trường *</label>
+        <input asp-for="MaSinhVien" required maxlength="32" class="form-control" disabled="@khoa" />
+    </div>
+    <div class="col-md-6">
+        <label class="form-label fw-semibold">Đơn vị phát hành <span class="text-danger">*</span></label>
+        <select name="maDonVi" id="selDonVi" class="form-select" required disabled="@khoa">
+            <option value="">-- Chọn đơn vị --</option>
+            @foreach (var d in donVis)
+            {
+                <option value="@d.MaDonVi" selected="@(Model.MaDonVi == d.MaDonVi)">@d.TenDonVi (@d.MaCode)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label fw-semibold">Tên văn bằng / chứng chỉ <span class="text-danger">*</span></label>
+        <select name="tenVanBang" id="selVanBang" class="form-select" required disabled="@khoa" data-current="@Model.TenVanBang"></select>
+        <small class="text-muted">Chọn từ danh mục mẫu văn bằng của đơn vị.</small>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label fw-semibold">Xếp loại tốt nghiệp <span class="text-danger">*</span></label>
+        <select name="xepLoai" class="form-select" required disabled="@khoa">
+            <option value="">-- Chọn xếp loại --</option>
+            @foreach (var x in DuLieuHopLe.XepLoai)
+            {
+                <option value="@x" selected="@(string.Equals(Model.XepLoai, x, StringComparison.OrdinalIgnoreCase))">@x</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label fw-semibold">Năm tốt nghiệp <span class="text-danger">*</span></label>
+        <select name="namTotNghiep" id="selNam" class="form-select" required disabled="@khoa" data-current="@Model.NamTotNghiep"></select>
+        <small class="text-muted">Chỉ hiện các năm hợp lệ theo ngày sinh (từ @(DuLieuHopLe.TuoiTotNghiepToiThieu) tuổi trở lên).</small>
+    </div>
+    @if (laEdit)
+    {
+        <div class="col-12">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="chkTT" onchange="document.getElementById('hidTT').value = this.checked">
+                <label class="form-check-label" for="chkTT">Hồ sơ còn hiệu lực (cho phép xin cấp phát)</label>
+            </div>
+            <input type="hidden" name="trangThai" id="hidTT" value="@Model.TrangThai.ToString().ToLower()" />
+        </div>
+    }
+</div>
+
+<script>
+    (function () {
+        const maus = @Html.Raw(mausJson);
+        const selDV = document.getElementById('selDonVi');
+        const selVB = document.getElementById('selVanBang');
+        const selNam = document.getElementById('selNam');
+        const minNam = @DuLieuHopLe.KhoangNamTotNghiep(Model.NgaySinh).Min;
+        const maxNam = @DuLieuHopLe.KhoangNamTotNghiep(Model.NgaySinh).Max;
+
+        function napVanBang() {
+            const dv = parseInt(selDV.value || '0');
+            const cur = selVB.dataset.current || '';
+            selVB.innerHTML = '<option value="">-- Chọn văn bằng --</option>';
+            maus.filter(m => m.maDonVi === dv).forEach(m => {
+                const o = document.createElement('option');
+                o.value = m.tenVanBang; o.textContent = m.tenVanBang;
+                if (m.tenVanBang === cur) o.selected = true;
+                selVB.appendChild(o);
+            });
+            if (dv && selVB.options.length === 1) selVB.options[0].textContent = '-- Đơn vị chưa có mẫu văn bằng --';
+        }
+        function napNam() {
+            const cur = selNam.dataset.current || '';
+            selNam.innerHTML = '<option value="">-- Chọn năm --</option>';
+            for (let y = maxNam; y >= minNam; y--) {
+                const o = document.createElement('option');
+                o.value = y; o.textContent = y;
+                if (String(y) === cur) o.selected = true;
+                selNam.appendChild(o);
+            }
+        }
+        selDV.addEventListener('change', function () { selVB.dataset.current = ''; napVanBang(); });
+        napVanBang(); napNam();
+        const chk = document.getElementById('chkTT');
+        if (chk) chk.checked = document.getElementById('hidTT').value === 'true';
+    })();
+</script>

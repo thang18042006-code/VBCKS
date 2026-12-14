@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Giới Thiệu - Cổng Thông Tin Văn Bằng Chứng Chỉ (VBCC)";
+}
+
+<div class="container py-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <span class="vbcc-logo fs-1">VBCC</span>
+            <div>
+                <h3 class="fw-bold text-dark mb-0">HỆ THỐNG QUẢN LÝ VĂN BẰNG CHỨNG CHỈ</h3>
+                <p class="text-muted small mb-0">Cơ sở dữ liệu quốc gia về giáo dục và đào tạo đại học, sau đại học</p>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <h5 class="fw-bold text-primary mb-3"><i class="bi bi-info-circle me-2"></i> 1. Mục Đích Và Sứ Mệnh</h5>
+                <p class="text-secondary leading-relaxed">
+                    Hệ thống Quản lý Văn bằng Chứng chỉ (VBCC) được xây dựng nhằm thiết lập một cơ sở dữ liệu tập trung, chính thống và minh bạch, giúp kết nối toàn diện giữa Bộ Giáo dục & Đào tạo, các cơ sở giáo dục đại học, trường cao đẳng, sinh viên và các nhà tuyển dụng trên toàn quốc.
+                </p>
+                <p class="text-secondary leading-relaxed">
+                    Hệ thống giải quyết triệt để tình trạng văn bằng giả, sai lệch thông tin và rút ngắn thời gian xác minh hồ sơ từ nhiều tuần xuống chỉ còn vài giây thông qua mã băm toàn vẹn SHA-256 và chữ ký số điện tử RSA 2048-bit.
+                </p>
+
+                <h5 class="fw-bold text-primary mt-4 mb-3"><i class="bi bi-shield-lock me-2"></i> 2. Nền Tảng Công Nghệ & An Toàn Dữ Liệu</h5>
+                <ul class="text-secondary leading-relaxed">
+                    <li><strong>Chữ ký số RSA tiêu chuẩn quốc tế:</strong> Mỗi đơn vị phát hành văn bằng sở hữu một cặp khóa mật mã điện tử độc lập. Văn bằng được ký số trực tiếp vào cấu trúc tệp tin PDF bằng iText7 và thư viện Bouncy Castle.</li>
+                    <li><strong>Mã băm SHA-256 (Secure Hash Algorithm):</strong> Mỗi tệp tin văn bằng ban hành được sinh mã băm 64 ký tự duy nhất. Mọi sự thay đổi dù chỉ 1 pixel hoặc 1 ký tự sẽ làm sai lệch mã băm và bị phát hiện tức thì.</li>
+                    <li><strong>Quản lý phân quyền theo Đơn vị (Multi-tenancy):</strong> Các cơ sở đào tạo tự chủ quản lý danh mục văn bằng, mẫu văn bằng chuẩn và duyệt cấp phát trong phạm vi đơn vị của mình.</li>
+                </ul>
+
+                <h5 class="fw-bold text-primary mt-4 mb-3"><i class="bi bi-file-earmark-check me-2"></i> 3. Căn Cứ Pháp Lý</h5>
+                <ul class="text-secondary leading-relaxed">
+                    <li>Luật Giao dịch điện tử số 51/2005/QH11 và Luật sửa đổi số 20/2023/QH15.</li>
+                    <li>Nghị định số 130/2018/NĐ-CP của Chính phủ quy định chi tiết thi hành Luật Giao dịch điện tử về chữ ký số.</li>
+                    <li>Thông tư số 21/2019/TT-BGDĐT của Bộ trưởng Bộ Giáo dục và Đào tạo ban hành Quy chế quản lý văn bằng, chứng chỉ.</li>
+                </ul>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="p-4 rounded-4 bg-light border">
+                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-lightning-charge text-warning me-2"></i> Thao Tác Nhanh</h6>
+                    <div class="d-grid gap-2">
+                        <a href="/Home/TraCuu" class="btn btn-primary btn-sm py-2">
+                            <i class="bi bi-search me-2"></i> Tra Cứu Văn Bằng
+                        </a>
+                        <a href="/ThongBao" class="btn btn-outline-secondary btn-sm py-2">
+                            <i class="bi bi-bell me-2"></i> Xem Thông Báo Mới
+                        </a>
+                        <a href="/Video" class="btn btn-outline-secondary btn-sm py-2">
+                            <i class="bi bi-camera-video me-2"></i> Video Hướng Dẫn
+                        </a>
+                    </div>
+
+                    <hr />
+                    <div class="small text-muted">
+                        <strong>Dự án do sinh viên sáng lập:</strong><br />
+                        <i class="bi bi-geo-alt me-1 text-danger"></i> Hà Nội & TP. Hồ Chí Minh, Việt Nam<br />
+                        <i class="bi bi-envelope me-1 text-primary"></i> Email: <a href="mailto:nbao04555@gmail.com" class="text-decoration-none">nbao04555@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

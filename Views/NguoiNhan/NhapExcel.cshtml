@@ -1,0 +1,27 @@
+@model List<string>
+@{ ViewData["Title"] = "Nhập sinh viên tốt nghiệp"; }
+<section class="student-home">
+    <a asp-action="Index" class="btn btn-link px-0">← Danh sách sinh viên</a>
+    <h1>Nhập sinh viên tốt nghiệp</h1>
+    <div class="surface p-4 mt-4">
+        <h2 class="mt-0">1. Chuẩn bị danh sách</h2>
+        <p>Mỗi dòng là một hồ sơ tốt nghiệp. Một sinh viên có thể có nhiều dòng. Giữ nguyên họ tên, CCCD, ngày sinh, email và dùng cùng mã sinh viên trong một trường.</p>
+        <p>Cột <strong>Email</strong> là địa chỉ liên hệ của sinh viên. Hãy đối chiếu với sinh viên trước khi nhập.</p>
+        <p>Giữ cột CCCD ở dạng văn bản để không mất số 0. Nhập ngày sinh theo dạng ngày/tháng/năm. Xem mã trường, văn bằng và xếp loại trong trang Danh mục.</p>
+        <a class="btn btn-outline-primary" asp-action="MauExcel"><i class="bi bi-download me-2"></i>Tải mẫu Excel</a>
+        <h2>2. Nhập tệp đã điền</h2>
+        <p>Giới hạn 1.000 dòng, tối đa 5 MB. Nếu có lỗi, hệ thống không lưu dòng nào.</p>
+        @if (Model?.Count > 0)
+        {
+            <div role="alert" class="alert alert-danger">
+                <b>Chưa lưu dữ liệu. Có @Model.Count lỗi.</b>
+                <ul class="mb-0">@foreach (var message in Model.Take(30)) { <li>@message</li> }</ul>
+            </div>
+        }
+        <form method="post" asp-action="NhapExcel" enctype="multipart/form-data">
+            <label class="form-label" for="file">Tệp Excel (.xlsx)</label>
+            <input type="file" name="file" id="file" accept=".xlsx" required class="form-control mb-3"/>
+            <button type="submit" class="btn btn-primary">Kiểm tra và nhập hồ sơ</button>
+        </form>
+    </div>
+</section>

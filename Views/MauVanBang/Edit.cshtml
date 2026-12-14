@@ -1,0 +1,147 @@
+@model HeThongVanBangSo.Models.MauVanBang
+
+@{
+    ViewData["Title"] = "Sửa Mẫu Văn Bằng";
+    var donVis = ViewBag.DonVis as List<HeThongVanBangSo.Models.DonViPhatHanh> ?? new();
+    bool coFileWord = !string.IsNullOrWhiteSpace(Model.DuongDanFileMauWord);
+    bool coFilePdf  = !string.IsNullOrWhiteSpace(Model.DuongDanFileMauPdf);
+}
+
+<div class="form-section mt-3">
+    <div class="card shadow-sm rounded-4 border-0">
+        <div class="card-header bg-warning text-dark py-3 px-4 rounded-top-4">
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-pencil-square me-2"></i>Sửa Mẫu Văn Bằng — <span class="font-monospace">#@Model.MaMau</span>
+            </h5>
+        </div>
+        <div class="card-body p-4">
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <li>@e.ErrorMessage</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <form asp-action="Edit" asp-route-id="@Model.MaMau" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="MaMau" />
+                <input type="hidden" asp-for="NgayTao" />
+                <input type="hidden" asp-for="DuongDanFileMauWord" />
+                <input type="hidden" asp-for="DuongDanFileMauPdf" />
+
+                <div class="row g-3">
+                    @* Đơn vị *@
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Đơn vị phát hành <span class="text-danger">*</span></label>
+                        <select name="MaDonVi" class="form-select" required>
+                            <option value="">-- Chọn đơn vị --</option>
+                            @foreach (var dv in donVis)
+                            {
+                                <option value="@dv.MaDonVi" selected="@(Model.MaDonVi == dv.MaDonVi)">
+                                    @dv.TenDonVi (@dv.MaCode)
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    @* Trạng thái *@
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" name="TrangThai" id="chkTrangThai"
+                                   value="true" @(Model.TrangThai ? "checked" : "") />
+                            <label class="form-check-label fw-semibold" for="chkTrangThai">Kích hoạt (Đang sử dụng)</label>
+                        </div>
+                    </div>
+
+                    @* Tên mẫu *@
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tên mẫu văn bằng <span class="text-danger">*</span></label>
+                        <input asp-for="TenMau" class="form-control" required />
+                        <span asp-validation-for="TenMau" class="field-validation-error"></span>
+                    </div>
+
+                    @* Tên văn bằng khi cấp *@
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tên văn bằng khi cấp <span class="text-danger">*</span></label>
+                        <input asp-for="TenVanBang" class="form-control" required />
+                        <span asp-validation-for="TenVanBang" class="field-validation-error"></span>
+                        <small class="text-muted">Tên hiển thị trong dropdown khi lập hồ sơ tốt nghiệp.</small>
+                    </div>
+
+                    @* Mô tả *@
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Mô tả (tùy chọn)</label>
+                        <input asp-for="MoTa" class="form-control" />
+                    </div>
+
+                    @* Upload Word *@
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-file-earmark-word text-primary me-1"></i>
+                            File mẫu Word (.docx / .doc)
+                        </label>
+                        @if (coFileWord)
+                        {
+                            <div class="alert alert-info py-2 mb-2 d-flex align-items-center gap-2">
+                                <i class="bi bi-file-earmark-check text-primary"></i>
+                                <span class="small">Đang có file: <code>@System.IO.Path.GetFileName(Model.DuongDanFileMauWord)</code></span>
+                                <a href="/MauVanBang/DownloadTemplate?id=@Model.MaMau" class="btn btn-sm btn-outline-primary ms-auto">
+                                    <i class="bi bi-download"></i> Tải
+                                </a>
+                            </div>
+                        }
+                        <input type="file" name="fileWord" class="form-control" accept=".docx,.doc" />
+                        <small class="text-muted">
+                            @(coFileWord ? "Upload file mới để thay thế file hiện tại." : "Tối đa 20 MB.")
+                        </small>
+                    </div>
+
+                    @* Upload PDF *@
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
+                            File mẫu PDF (.pdf)
+                        </label>
+                        @if (coFilePdf)
+                        {
+                            <div class="alert alert-danger py-2 mb-2 d-flex align-items-center gap-2">
+                                <i class="bi bi-file-earmark-check text-danger"></i>
+                                <span class="small">Đang có file: <code>@System.IO.Path.GetFileName(Model.DuongDanFileMauPdf)</code></span>
+                                <a href="/MauVanBang/DownloadPdfTemplate?id=@Model.MaMau" class="btn btn-sm btn-outline-danger ms-auto" target="_blank">
+                                    <i class="bi bi-eye"></i> Xem
+                                </a>
+                            </div>
+                        }
+                        <input type="file" name="filePdf" class="form-control" accept=".pdf" />
+                        <small class="text-muted">
+                            @(coFilePdf ? "Upload file mới để thay thế file hiện tại." : "Tối đa 20 MB.")
+                        </small>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                @* Thông tin tạo *@
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-clock-history me-1"></i>
+                    Ngày tạo: @Model.NgayTao.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                </p>
+
+                <div class="d-flex justify-content-between">
+                    <a href="/MauVanBang" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+                    </a>
+                    <button type="submit" class="btn btn-warning px-4">
+                        <i class="bi bi-save me-1"></i> Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

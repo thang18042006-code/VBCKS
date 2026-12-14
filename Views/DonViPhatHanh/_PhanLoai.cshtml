@@ -1,0 +1,17 @@
+@model DonViPhatHanh
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="TinhThanh" class="form-label fw-semibold">Tỉnh, thành</label>
+        <select asp-for="TinhThanh" class="form-select" asp-items="@(new SelectList(DanhMucDonVi.TinhThanh))">
+            <option value="">Chưa có thông tin</option>
+        </select>
+        <span asp-validation-for="TinhThanh" class="field-validation-error"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="LoaiDonVi" class="form-label fw-semibold">Loại đơn vị</label>
+        <select asp-for="LoaiDonVi" class="form-select" asp-items="@(new SelectList(DanhMucDonVi.Loai, "Key", "Value"))">
+            <option value="">Chưa phân loại</option>
+        </select>
+        <span asp-validation-for="LoaiDonVi" class="field-validation-error"></span>
+    </div>
+</div>

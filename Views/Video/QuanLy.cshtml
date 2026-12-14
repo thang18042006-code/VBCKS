@@ -1,0 +1,94 @@
+@model IEnumerable<HeThongVanBangSo.Models.VideoHuongDan>
+
+@{
+    ViewData["Title"] = "Quản Lý Video - Admin";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary fw-bold mb-1"><i class="bi bi-camera-video-fill me-2"></i> Quản Lý Video Hướng Dẫn</h2>
+            <p class="text-muted mb-0">Thêm mới, nhúng link và quản lý danh sách video truyền thông.</p>
+        </div>
+        <a href="/Video/Create" class="btn btn-danger">
+            <i class="bi bi-plus-lg me-1"></i> + Thêm Video Mới
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 60px;">Mã</th>
+                        <th>Tiêu Đề Video</th>
+                        <th>Đường Dẫn Nhúng (URL)</th>
+                        <th>Thời Lượng</th>
+                        <th>Ngày Đăng</th>
+                        <th>Trạng Thái</th>
+                        <th class="text-center" style="width: 150px;">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-center font-monospace">#@item.MaVideo</td>
+                                <td>
+                                    <strong>@item.TieuDe</strong><br />
+                                    <small class="text-muted text-truncate d-inline-block" style="max-width: 350px;">@item.MoTa</small>
+                                </td>
+                                <td>
+                                    <a href="@item.UrlVideo" target="_blank" class="small text-truncate d-inline-block" style="max-width: 250px;">
+                                        @item.UrlVideo
+                                    </a>
+                                </td>
+                                <td>@item.ThoiLuong</td>
+                                <td>@item.NgayDang.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @if (item.HienThi)
+                                    {
+                                        <span class="badge bg-success">Hiển thị</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Đã ẩn</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="/Video/Edit/@item.MaVideo" class="btn btn-sm btn-outline-primary" title="Chỉnh sửa thông tin video">
+                                            <i class="bi bi-pencil-square"></i> Sửa
+                                        </a>
+                                        <form method="post" action="/Video/Delete/@item.MaVideo" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa video này?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa video">
+                                                <i class="bi bi-trash"></i> Xóa
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Chưa có video nào trong danh sách.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

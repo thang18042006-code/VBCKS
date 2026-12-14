@@ -1,0 +1,103 @@
+@model NguoiNhan
+@{
+    bool existing = User.Identity?.IsAuthenticated == true;
+    var ticket = ViewBag.Ticket as HeThongVanBangSo.Services.StudentVerification.Ticket;
+    bool emailOtp = ViewBag.EmailOtpEnabled == true;
+    int steps = emailOtp ? 3 : 2;
+    int step = Model != null ? steps : ticket != null && emailOtp ? 2 : 1;
+    ViewData["Title"] = existing ? "Liên kết hồ sơ sinh viên" : "Đăng ký tài khoản";
+}
+<section class="enrol surface">
+    <div class="kicker"><i class="bi bi-mortarboard-fill"></i> Sinh viên tốt nghiệp · Bước @step/@steps</div>
+    <h1>@ViewData["Title"]</h1>
+    <div class="progress my-4" style="height:5px"><div class="progress-bar" style="width:@(step*100/steps)%"></div></div>
+    @if (ViewBag.Error != null) { <p class="alert alert-danger" role="alert">@ViewBag.Error</p> }
+    @if (step == 1)
+    {
+        @if (emailOtp)
+        {
+            <p>Hệ thống dùng CCCD để tìm email bạn đã đăng ký với trường. Sau khi xác minh, bạn sẽ thấy họ tên và hồ sơ tốt nghiệp.</p>
+        }
+        else
+        {
+            <p>Nhập thông tin đã đăng ký với trường để tra cứu họ tên và hồ sơ tốt nghiệp.</p>
+        }
+        <form asp-action="Register" method="post">
+            <label class="form-label" for="username">Tên đăng nhập</label>
+            <input class="form-control" name="username" id="username" value="@ViewBag.UserName" required readonly="@existing" autocomplete="username" maxlength="64" />
+            @if (!existing)
+            {
+                <div class="form-text">Dùng 3–64 ký tự gồm chữ không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới.</div>
+            }
+            <label class="form-label mt-3" for="soCCCD">Số CCCD</label>
+            <input class="form-control" name="soCCCD" id="soCCCD" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" placeholder="12 chữ số" autocomplete="off" required />
+            @if (ViewBag.NeedsBirthDate == true)
+            {
+                <label class="form-label mt-3" for="ngaySinh">Ngày sinh</label>
+                <input class="form-control" type="date" id="ngaySinh" name="ngaySinh" required autocomplete="bday" />
+            }
+            @if (ViewBag.LocalMail == true)
+            {
+                <p class="form-text mt-2">Đang thử nghiệm trên máy. Hệ thống chỉ lưu thư cục bộ.</p>
+            }
+            <button class="btn btn-primary w-100 mt-4" type="submit">@(!emailOtp ? "Tra cứu hồ sơ" : ViewBag.LocalMail == true ? "Tạo mã thử nghiệm" : "Gửi mã xác minh")</button>
+        </form>
+    }
+    else if (emailOtp && step == 2)
+    {
+        @if (ViewBag.LocalMail == true)
+        {
+            <div class="alert alert-info small" role="status">
+                <strong>Đang thử nghiệm trên máy</strong>
+                @if (ViewBag.LocalRecipient != null)
+                {
+                    <div class="mt-1">Email trong hồ sơ là <b>@ViewBag.LocalRecipient</b>.</div>
+                }
+                <div class="mt-1">Thư chưa được gửi ra ngoài. Nếu hồ sơ hợp lệ, hãy mở tệp .eml mới nhất trên máy chạy ứng dụng trong thư mục <code>%LOCALAPPDATA%\VBCC\Mail\Development</code>.</div>
+            </div>
+        }
+        else
+        {
+            <p>Hãy mở <strong>email bạn đã đăng ký với trường</strong>. Nếu CCCD có hồ sơ hợp lệ và chưa liên kết tài khoản, bạn sẽ nhận được thư từ VBCC.</p>
+        }
+        <p class="small mb-3">Mã gồm 6 chữ số và có hiệu lực trong 5 phút.</p>
+        <form asp-action="VerifyStudent" method="post">
+            <label class="form-label" for="otp">Mã xác minh</label>
+            <input class="form-control" name="otp" id="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus />
+            <button type="submit" class="btn btn-primary w-100 mt-3">Xác minh và xem hồ sơ</button>
+        </form>
+        <p class="small text-secondary mt-3">Nếu đã đổi email hoặc không nhớ địa chỉ đã đăng ký, hãy liên hệ phòng đào tạo để đối chiếu hồ sơ.</p>
+    }
+    else if (Model != null)
+    {
+        <div class="student-info">
+            <strong>@Model.HoTen</strong>
+            <div>CCCD •••• @(Model.SoCCCD[^4..])</div>
+            @if (emailOtp)
+            {
+                <div>Ngày sinh @Model.NgaySinh.ToString("dd/MM/yyyy")</div>
+                <div>@Model.Email</div>
+            }
+            @foreach (var h in Model.DanhSachHoSo)
+            {
+                <div class="mt-2"><b>@h.DonViPhatHanh?.TenDonVi</b><br />@h.TenVanBang · @h.NamTotNghiep
+                    @if (emailOtp && !string.IsNullOrWhiteSpace(h.MaSinhVien)) { <small class="d-block">Mã sinh viên @h.MaSinhVien</small> }</div>
+            }
+        </div>
+        <p>Tài khoản <strong>@ticket?.Username</strong></p>
+        <form asp-action="Activate" method="post">
+            <input type="hidden" name="confirmationId" value="@ticket?.ConfirmationId" />
+            @if (!existing)
+            {
+                <label for="password" class="form-label">Mật khẩu</label>
+                <input type="password" id="password" name="password" class="form-control" minlength="6" required autocomplete="new-password" />
+                <div class="form-text">Tối thiểu 6 ký tự, có chữ hoa, chữ thường và số.</div>
+                <label for="confirmPassword" class="form-label mt-3">Nhập lại mật khẩu</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" required autocomplete="new-password" />
+            }
+            <button type="submit" class="btn btn-primary w-100 mt-4">@(existing ? "Xác nhận liên kết" : "Tạo tài khoản")</button>
+        </form>
+    }
+    @if (step > 1) { <a class="btn btn-link w-100 mt-2" asp-action="Register">Nhập lại CCCD</a> }
+    @if (!existing) { <div class="text-center mt-3">Đã có tài khoản? <a asp-action="Login">Đăng nhập</a></div> }
+</section>

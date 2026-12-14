@@ -1,0 +1,98 @@
+@model IEnumerable<HeThongVanBangSo.Models.MucGioiThieu>
+
+@{
+    ViewData["Title"] = "Quản Lý Mục Giới Thiệu - Admin";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary fw-bold mb-1"><i class="bi bi-info-circle-fill text-danger"></i> Quản Lý Nội Dung Giới Thiệu Header</h2>
+            <p class="text-muted mb-0">Quản lý, thêm, sửa, xóa các đề mục hiển thị trên trang Giới thiệu của cổng VBCC.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/GioiThieu" class="btn btn-outline-secondary">
+                <i class="bi bi-eye me-1"></i> Xem Trang Giới Thiệu
+            </a>
+            <a href="/GioiThieu/Create" class="btn btn-danger fw-bold shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i> + Thêm Mục Mới
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 70px;" class="text-center">Thứ Tự</th>
+                        <th style="width: 250px;">Tiêu Đề Mục</th>
+                        <th>Nội Dung Xem Trước</th>
+                        <th style="width: 100px;" class="text-center">Trạng Thái</th>
+                        <th style="width: 130px;" class="text-center">Thao Tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-center fw-bold text-muted">@item.ThuTu</td>
+                                <td>
+                                    <div class="fw-bold text-primary">
+                                        <i class="bi @(string.IsNullOrEmpty(item.IconClass) ? "bi-info-circle" : item.IconClass) me-2"></i>
+                                        @item.TieuDe
+                                    </div>
+                                    <small class="text-muted">Cập nhật: @item.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</small>
+                                </td>
+                                <td>
+                                    <div class="small text-secondary text-truncate" style="max-width: 450px;">
+                                        @item.NoiDung
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    @if (item.TrangThai)
+                                    {
+                                        <span class="badge bg-success">Hiển thị</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Tạm ẩn</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/GioiThieu/Edit/@item.MaMuc" class="btn btn-outline-primary" title="Sửa mục">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@item.MaMuc" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa mục này?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Chưa có mục giới thiệu nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

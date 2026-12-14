@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+<section class="welcome">
+    <div class="portal-wrap welcome-grid">
+        <div>
+            <div class="kicker"><i class="bi bi-patch-check-fill"></i> Cổng văn bằng điện tử</div>
+            <h1>Tra cứu và xác thực<br /><span>văn bằng số</span></h1>
+            <p>Kiểm tra chữ ký số và đối chiếu tệp PDF với bản gốc do đơn vị đào tạo phát hành.</p>
+            <a class="guide" href="/Video">Xem hướng dẫn <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <partial name="_VerifyFile" />
+    </div>
+</section>
+<section class="portal-wrap services">
+    <h2>Dịch vụ văn bằng</h2>
+    <div class="service-grid">
+        <a href="@(User.IsInRole("Admin") || User.IsInRole("NhanVien") ? "/YeuCauCapPhat/QuanLy" : "/YeuCauCapPhat")"><i class="bi bi-file-earmark-plus"></i><strong>Yêu cầu cấp phát</strong><span>Gửi và theo dõi yêu cầu cấp văn bằng.</span></a>
+        <a href="/ThongBao"><i class="bi bi-megaphone"></i><strong>Thông báo</strong><span>Cập nhật thông tin từ đơn vị phát hành.</span></a>
+        <a href="/GioiThieu"><i class="bi bi-book"></i><strong>Giới thiệu hệ thống</strong><span>Tìm hiểu quy trình cấp và xác thực văn bằng.</span></a>
+    </div>
+</section>

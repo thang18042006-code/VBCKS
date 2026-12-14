@@ -1,0 +1,96 @@
+@model IEnumerable<HeThongVanBangSo.Models.ThongBao>
+
+@{
+    ViewData["Title"] = "Thông Báo - Cổng Thông Tin VBCC";
+}
+
+<div class="container py-4">
+    <!-- ADMIN TOOLBAR NẾU LÀ ADMIN -->
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="card border-0 bg-warning-subtle border-start border-warning border-4 p-3 mb-4 shadow-sm rounded-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <span class="badge bg-danger text-white mb-1"><i class="bi bi-shield-lock-fill"></i> QUẢN TRỊ VIÊN</span>
+                    <h5 class="fw-bold text-dark mb-0">Quản Lý Mục Thông Báo Trên Header</h5>
+                    <small class="text-muted">Bạn có toàn quyền đăng tải thông báo mới hoặc quản trị các bài viết.</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/ThongBao/Create" class="btn btn-danger fw-bold shadow-sm">
+                        <i class="bi bi-plus-circle me-1"></i> + Đăng Thông Báo Mới
+                    </a>
+                    <a href="/ThongBao/QuanLy" class="btn btn-outline-dark fw-bold">
+                        <i class="bi bi-gear-fill me-1"></i> Danh Sách Quản Lý
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-primary fw-bold mb-1"><i class="bi bi-bell-fill text-danger"></i> Thông Báo Từ Ban Quản Trị</h2>
+            <p class="text-muted mb-0">Cập nhật tin tức, quy định và kế hoạch triển khai văn bằng số.</p>
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <a href="/ThongBao/Create" class="btn btn-danger d-none d-md-inline-block">
+                <i class="bi bi-plus-circle me-1"></i> + Đăng Thông Báo Mới
+            </a>
+        }
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-3 vbcc-feature-card">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center text-muted small mb-2">
+                                <span><i class="bi bi-calendar3 me-1"></i> @item.NgayDang.ToString("dd/MM/yyyy HH:mm")</span>
+                                <span><i class="bi bi-eye me-1"></i> @item.LuotXem lượt xem</span>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-2">
+                                <a href="/ThongBao/ChiTiet/@item.MaThongBao" class="text-decoration-none text-dark hover-primary">
+                                    @item.TieuDe
+                                </a>
+                            </h5>
+                            <p class="text-secondary small mb-3 flex-grow-1">
+                                @item.TomTat
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="badge bg-light text-muted border">@item.NguoiDang</span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <a href="/ThongBao/ChiTiet/@item.MaThongBao" class="fw-bold text-primary text-decoration-none small">
+                                        Xem chi tiết <i class="bi bi-arrow-right ms-1"></i>
+                                    </a>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a href="/ThongBao/Edit/@item.MaThongBao" class="btn btn-sm btn-outline-primary py-0 px-2" title="Chỉnh sửa">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@item.MaThongBao" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa thông báo này?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="card p-5 text-center text-muted border-0 shadow-sm">
+            <i class="bi bi-inbox fs-1 text-secondary mb-2"></i>
+            Chưa có thông báo nào được đăng tải.
+        </div>
+    }
+</div>

@@ -1,0 +1,262 @@
+@model HeThongVanBangSo.Models.VideoHuongDan
+
+@{
+    ViewData["Title"] = "Chỉnh Sửa Video - Admin";
+
+    // Phân tích thời lượng hiện tại (VD: "06:45" hoặc "04:15")
+    int currentMinutes = 5;
+    int currentSeconds = 0;
+    if (!string.IsNullOrWhiteSpace(Model.ThoiLuong) && Model.ThoiLuong.Contains(':'))
+    {
+        var parts = Model.ThoiLuong.Split(':');
+        if (parts.Length >= 2)
+        {
+            int.TryParse(parts[0], out currentMinutes);
+            int.TryParse(parts[1], out currentSeconds);
+        }
+    }
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+                    <div>
+                        <h4 class="fw-bold text-primary mb-1"><i class="bi bi-pencil-square me-2"></i> Chỉnh Sửa Video Hướng Dẫn</h4>
+                        <p class="text-muted small mb-0">Cập nhật nội dung, đường dẫn nhúng và thời lượng của video #@Model.MaVideo</p>
+                    </div>
+                    <a href="/Video/QuanLy" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                        <i class="bi bi-arrow-left me-1"></i> Quay Lại Quản Lý
+                    </a>
+                </div>
+
+                <form asp-action="Edit" method="post" id="editVideoForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="MaVideo" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <!-- TIÊU ĐỀ -->
+                    <div class="mb-3">
+                        <label asp-for="TieuDe" class="form-label fw-bold">Tiêu Đề Video</label> <span class="text-danger">*</span>
+                        <input asp-for="TieuDe" class="form-control form-control-lg" required />
+                        <span asp-validation-for="TieuDe" class="text-danger small"></span>
+                    </div>
+
+                    <!-- ĐƯỜNG DẪN HOẶC MÃ NHÚNG TOÀN THỂ -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label fw-bold mb-0">
+                                Đường Dẫn Hoặc Mã Nhúng Video <span class="text-danger">*</span>
+                            </label>
+                            <span class="badge bg-light text-primary border" id="urlDetectBadge">
+                                <i class="bi bi-magic me-1"></i> Tự động nhận diện mọi định dạng
+                            </span>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-link-45deg fs-5"></i></span>
+                            <input asp-for="UrlVideo" id="inputUrlVideo" class="form-control font-monospace" 
+                                   placeholder="Dán link YouTube (watch, shorts, share...) hoặc dán cả mã HTML <iframe>...</iframe>" required />
+                        </div>
+                        <div class="form-text mt-1 text-muted small">
+                            <i class="bi bi-info-circle me-1"></i> Hệ thống tự động nhận diện: 
+                            <code>watch?v=...</code>, <code>youtu.be/...</code>, <code>shorts/...</code>, <code>embed/...</code> hoặc thẻ nhúng <code>&lt;iframe&gt;</code> toàn thể.
+                        </div>
+                        <span asp-validation-for="UrlVideo" class="text-danger small"></span>
+
+                        <!-- LIVE PREVIEW VIDEO -->
+                        <div id="videoPreviewContainer" class="mt-3 p-3 bg-light rounded-3 border @(string.IsNullOrEmpty(Model.UrlVideo) ? "d-none" : "")">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="small fw-bold text-success"><i class="bi bi-check-circle-fill me-1"></i> Xem Trước Video Hoạt Động:</span>
+                                <span id="previewUrlText" class="small text-muted font-monospace text-truncate" style="max-width: 350px;">@Model.UrlVideo</span>
+                            </div>
+                            <div class="ratio ratio-16x9 rounded-3 overflow-hidden shadow-sm border bg-black">
+                                <iframe id="previewIframe" src="@Model.UrlVideo" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CHỌN THỜI LƯỢNG (DROPDOWN CHỌN, KHÔNG CẦN ĐIỀN TAY) -->
+                    <div class="mb-3 p-3 bg-light rounded-3 border">
+                        <label class="form-label fw-semibold d-flex align-items-center justify-content-between">
+                            <span><i class="bi bi-clock-history text-primary me-1"></i> Chọn Thời Lượng Video</span>
+                            <span class="badge bg-primary fs-6 px-3 py-1" id="thoiLuongDisplayBadge">@(Model.ThoiLuong ?? "05:00")</span>
+                        </label>
+
+                        <!-- Input ẩn lưu giá trị chuẩn MM:SS gửi lên Controller -->
+                        <input type="hidden" asp-for="ThoiLuong" id="hiddenThoiLuong" value="@(Model.ThoiLuong ?? "05:00")" />
+
+                        <div class="row g-2 align-items-center">
+                            <div class="col-sm-5">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white fw-semibold">Phút</span>
+                                    <select id="selectMinutes" class="form-select">
+                                        @for (int m = 0; m <= 120; m++)
+                                        {
+                                            if (m == currentMinutes)
+                                            {
+                                                <option value="@m" selected>@m.ToString("D2") phút</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@m">@m.ToString("D2") phút</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-5">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white fw-semibold">Giây</span>
+                                    <select id="selectSeconds" class="form-select">
+                                        @for (int s = 0; s < 60; s++)
+                                        {
+                                            if (s == currentSeconds)
+                                            {
+                                                <option value="@s" selected>@s.ToString("D2") giây</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@s">@s.ToString("D2") giây</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-2 text-center text-muted small">
+                                <span id="thoiLuongSummaryText">@currentMinutes phút @currentSeconds.ToString("D2") giây</span>
+                            </div>
+                        </div>
+
+                        <!-- CÁC NÚT CHỌN NHANH PHỔ BIẾN -->
+                        <div class="d-flex flex-wrap align-items-center gap-1 mt-2 pt-2 border-top">
+                            <small class="text-muted me-1">Chọn nhanh:</small>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-preset" data-m="1" data-s="0">01:00</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-preset" data-m="3" data-s="0">03:00</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-preset" data-m="5" data-s="0">05:00</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-preset" data-m="7" data-s="30">07:30</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-preset" data-m="10" data-s="0">10:00</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-preset" data-m="15" data-s="0">15:00</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-preset" data-m="30" data-s="0">30:00</button>
+                        </div>
+                    </div>
+
+                    <!-- MÔ TẢ NỘI DUNG -->
+                    <div class="mb-3">
+                        <label asp-for="MoTa" class="form-label fw-bold">Mô Tả Nội Dung</label>
+                        <textarea asp-for="MoTa" class="form-control" rows="4" placeholder="Mô tả tóm tắt nội dung video truyền thông..."></textarea>
+                        <span asp-validation-for="MoTa" class="text-danger small"></span>
+                    </div>
+
+                    <!-- CÔNG KHAI HIỂN THỊ -->
+                    <div class="form-check form-switch fs-5 mb-4">
+                        <input asp-for="HienThi" class="form-check-input" type="checkbox" id="flexSwitchHienThi">
+                        <label class="form-check-label fs-6 fw-semibold ms-2" for="flexSwitchHienThi">Công khai hiển thị video trên trang chủ và chuyên mục Video</label>
+                    </div>
+
+                    <hr />
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="/Video/QuanLy" class="btn btn-outline-secondary">Hủy Bỏ</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm">
+                            <i class="bi bi-check-circle me-1"></i> Lưu Thay Đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // ===== HÀM CHUẨN HÓA MỌI ĐỊNH DẠNG LINK / MÃ NHÚNG =====
+    function parseVideoUrl(input) {
+        if (!input) return "";
+        let trimmed = input.trim();
+
+        // 1. Nếu dán cả thẻ <iframe ... src="..." ...>
+        let iframeMatch = trimmed.match(/src=["']([^"']+)["']/i);
+        if (iframeMatch && iframeMatch[1]) {
+            trimmed = iframeMatch[1].trim();
+        }
+
+        // 2. Nếu là link YouTube thông thường, link chia sẻ hoặc shorts
+        let ytMatch = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/i);
+        if (ytMatch && ytMatch[1]) {
+            return `https://www.youtube.com/embed/${ytMatch[1]}`;
+        }
+
+        return trimmed;
+    }
+
+    // ===== XỬ LÝ SỰ KIỆN Ô NHẬP VIDEO =====
+    const inputUrl = document.getElementById('inputUrlVideo');
+    const previewBox = document.getElementById('videoPreviewContainer');
+    const previewIframe = document.getElementById('previewIframe');
+    const previewUrlText = document.getElementById('previewUrlText');
+    const badge = document.getElementById('urlDetectBadge');
+
+    function updatePreview() {
+        const raw = inputUrl.value;
+        const normalized = parseVideoUrl(raw);
+
+        if (normalized) {
+            if (raw !== normalized && (raw.includes('<iframe') || raw.includes('watch?v=') || raw.includes('youtu.be') || raw.includes('/shorts/'))) {
+                inputUrl.value = normalized;
+                badge.className = 'badge bg-success-subtle text-success border border-success-subtle';
+                badge.innerHTML = '<i class="bi bi-check2-all me-1"></i> Đã tự động chuẩn hóa nhúng';
+            }
+            previewIframe.src = normalized;
+            previewUrlText.textContent = normalized;
+            previewBox.classList.remove('d-none');
+        } else {
+            previewBox.classList.add('d-none');
+            previewIframe.src = "";
+        }
+    }
+
+    inputUrl.addEventListener('input', updatePreview);
+    inputUrl.addEventListener('paste', () => setTimeout(updatePreview, 100));
+
+    // ===== XỬ LÝ BỘ CHỌN THỜI LƯỢNG =====
+    const selectMin = document.getElementById('selectMinutes');
+    const selectSec = document.getElementById('selectSeconds');
+    const hiddenThoiLuong = document.getElementById('hiddenThoiLuong');
+    const badgeDisplay = document.getElementById('thoiLuongDisplayBadge');
+    const summaryText = document.getElementById('thoiLuongSummaryText');
+
+    function syncThoiLuong() {
+        const m = parseInt(selectMin.value) || 0;
+        const s = parseInt(selectSec.value) || 0;
+        const strM = m < 10 ? '0' + m : '' + m;
+        const strS = s < 10 ? '0' + s : '' + s;
+        const result = `${strM}:${strS}`;
+
+        hiddenThoiLuong.value = result;
+        badgeDisplay.textContent = result;
+        summaryText.textContent = `${m} phút ${strS} giây`;
+    }
+
+    selectMin.addEventListener('change', syncThoiLuong);
+    selectSec.addEventListener('change', syncThoiLuong);
+
+    // Preset buttons
+    document.querySelectorAll('.btn-preset').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active', 'btn-outline-primary'));
+            document.querySelectorAll('.btn-preset').forEach(b => b.classList.add('btn-outline-secondary'));
+            this.classList.remove('btn-outline-secondary');
+            this.classList.add('btn-outline-primary', 'active');
+
+            selectMin.value = this.getAttribute('data-m');
+            selectSec.value = this.getAttribute('data-s');
+            syncThoiLuong();
+        });
+    });
+
+    // Chạy đồng bộ ban đầu
+    syncThoiLuong();
+    if (inputUrl.value) updatePreview();
+</script>
+}
+

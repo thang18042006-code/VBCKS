@@ -1,0 +1,490 @@
+@{
+    ViewData["Title"] = "Cấp Phát Văn Bằng Mới";
+    var danhSachDonVi = ViewBag.DanhSachDonVi as List<HeThongVanBangSo.Models.DonViPhatHanh>;
+    var danhSachMauVanBang = ViewBag.DanhSachMauVanBang as List<HeThongVanBangSo.Models.MauVanBang>;
+    bool isLockedDonVi = ViewBag.IsLockedDonVi as bool? ?? false;
+    int? selectedMaDonVi = ViewBag.SelectedMaDonVi as int?;
+    string selectedTenVanBang = ViewBag.SelectedTenVanBang as string ?? "";
+    string maCodeDonVi = ViewBag.MaCodeDonVi as string ?? "";
+    var currentDonVi = danhSachDonVi?.FirstOrDefault(d => d.MaDonVi == selectedMaDonVi) ?? danhSachDonVi?.FirstOrDefault();
+}
+
+<section class="issue">
+    <div class="page-title">
+        <h1>Cấp phát văn bằng</h1>
+        <a href="/MauVanBang/DownloadTemplate" class="btn btn-outline-primary"><i class="bi bi-file-earmark-word me-2"></i>Tải mẫu Word</a>
+    </div>
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            <form asp-action="Create" method="post" enctype="multipart/form-data" id="formCapPhat">
+                @Html.AntiForgeryToken()
+
+    <div class="surface step">
+        <h2><span>1</span>Chọn hồ sơ tốt nghiệp</h2>
+        <p class="text-secondary">Xếp loại và năm tốt nghiệp được lấy từ hồ sơ đã chọn.</p>
+                <!-- DON VI PHAT HANH -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Đơn vị phát hành <span class="text-danger">*</span></label>
+                    @if (isLockedDonVi && currentDonVi != null)
+                    {
+                        <div class="p-2 border rounded bg-light d-flex align-items-center justify-content-between">
+                            <div>
+                                <strong class="text-primary">@currentDonVi.TenDonVi</strong>
+                                <span class="badge bg-secondary ms-2">@currentDonVi.MaCode</span>
+                            </div>
+                            <span class="badge bg-success"><i class="bi bi-lock-fill"></i> Đã cố định</span>
+                        </div>
+                        <input type="hidden" name="maDonVi" id="maDonViHidden" value="@currentDonVi.MaDonVi" />
+                        <input type="hidden" id="maCodeDonViHidden" value="@currentDonVi.MaCode" />
+                    }
+                    else
+                    {
+                        <select aria-label="Đơn vị phát hành" name="maDonVi" id="maDonViSelect" class="form-select" required>
+                            <option value="">-- Chọn đơn vị phát hành --</option>
+                            @if (danhSachDonVi != null)
+                            {
+                                foreach (var dv in danhSachDonVi)
+                                {
+                                    <option value="@dv.MaDonVi" data-macode="@dv.MaCode"
+                                            selected="@(selectedMaDonVi == dv.MaDonVi)">
+                                        @dv.TenDonVi (@dv.MaCode)
+                                    </option>
+                                }
+                            }
+                        </select>
+                        <input type="hidden" id="maCodeDonViHidden" value="@maCodeDonVi" />
+                        <small class="text-muted">Mỗi đơn vị quản lý văn bằng và mẫu văn bằng riêng.</small>
+                    }
+                </div>
+
+                <!-- TIM KIEM HO SO TOT NGHIEP -->
+                <div class="mb-3 position-relative">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label fw-semibold mb-0" for="tuKhoaTimKiem">
+                            Tìm hồ sơ tốt nghiệp <span class="text-danger">*</span>
+                        </label>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                            <i class="bi bi-shield-check me-1"></i>Dữ liệu từ CSDL
+                        </span>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="tuKhoaTimKiem" class="form-control"
+                               placeholder="Họ tên, mã sinh viên hoặc CCCD"
+                               autocomplete="off" />
+                        <button class="btn btn-outline-secondary" type="button" id="btnShowAllHoSo" title="Hiển thị tất cả hồ sơ từ A-Z">
+                            <i class="bi bi-chevron-down"></i>
+                        </button>
+                        <span class="input-group-text bg-white" id="spinnerTimKiem" style="display:none;">
+                            <span class="spinner-border spinner-border-sm text-success"></span>
+                        </span>
+                    </div>
+                    <div id="ketQuaTimKiem" class="list-group shadow mt-1 position-absolute"
+                         style="max-height:320px;overflow-y:auto;z-index:1050;display:none;width:100%;"></div>
+                    <small class="text-muted">Tìm theo họ tên, mã sinh viên hoặc số CCCD. Thông tin đã được che để bảo mật.</small>
+                </div>
+
+                <!-- THONG TIN HO SO DA CHON -->
+                <div id="boxHoSoDaChon" class="card border-success bg-success bg-opacity-10 mb-4" style="display:none;">
+                    <div class="card-body py-3 px-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="text-success fw-bold mb-0">
+                                <i class="bi bi-person-check-fill me-2"></i>Hồ Sơ Đã Chọn - Tự Động Từ CSDL
+                            </h6>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="xoaLuaChon()">
+                                <i class="bi bi-x-circle"></i> Bỏ chọn
+                            </button>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-3 col-6">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size:.72rem">Họ và tên</div>
+                                <div class="fw-bold" id="dispHoTenView">--</div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size:.72rem">Số CCCD</div>
+                                <div class="fw-bold font-monospace text-primary" id="dispSoCCCDView">--</div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size:.72rem">Ngày sinh</div>
+                                <div class="fw-bold" id="dispNgaySinhView">--</div>
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size:.72rem">Email</div>
+                                <div class="fw-bold text-truncate" id="dispEmailView">--</div>
+                            </div>
+                            <div class="col-md-4 mt-2">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size:.72rem">Đơn vị</div>
+                                <div class="fw-semibold text-secondary" id="dispTenDonViView">--</div>
+                            </div>
+                            <div class="col-md-4 mt-2">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size:.72rem">Tên văn bằng (hồ sơ)</div>
+                                <div class="fw-bold text-success" id="dispTenVanBangView">--</div>
+                            </div>
+                            <div class="col-md-2 mt-2">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size:.72rem">Xếp loại</div>
+                                <div class="fw-bold" id="dispXepLoaiView">--</div>
+                            </div>
+                            <div class="col-md-2 mt-2">
+                                <div class="small text-muted fw-semibold text-uppercase" style="font-size:.72rem">Năm TN</div>
+                                <div class="fw-bold" id="dispNamTNView">--</div>
+                            </div>
+                        </div>
+                        <div id="alertDaCapTrung" class="alert alert-danger mt-3 mb-0 py-2 px-3 small d-none"></div>
+                    </div>
+                </div>
+
+                <!-- Hidden inputs -->
+                <input type="hidden" name="maNguoiNhan" id="maNguoiNhanHidden" value="0" />
+                <input type="hidden" name="tenVanBang" id="tenVanBangHidden" />
+                <input type="hidden" name="xepLoai" id="xepLoaiHidden" />
+                <input type="hidden" name="namTotNghiep" id="namTotNghiepHidden" />
+        <div role="alert" class="text-danger" id="profileError"></div>
+    </div>
+    <div class="surface step">
+        <h2><span>2</span>Thông tin văn bằng</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-5">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label fw-semibold mb-0" for="soHieuInput">Số hiệu văn bằng <span class="text-danger">*</span></label>
+                            <span class="badge bg-secondary-subtle text-secondary"><i class="bi bi-lock-fill"></i> Tự sinh</span>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" name="soHieu" id="soHieuInput"
+                                   class="form-control font-monospace bg-light fw-bold text-primary" readonly required />
+                            <button type="button" class="btn btn-outline-secondary" onclick="generateAutoSoHieu()">
+                                <i class="bi bi-arrow-repeat"></i> Đổi mã
+                            </button>
+                        </div>
+                        <small class="text-muted">Mã tự sinh theo đơn vị, duy nhất trong hệ thống.</small>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold" for="issueDate">Ngày cấp <span class="text-danger">*</span></label>
+                        <input type="date" id="issueDate" name="ngayCap" class="form-control"
+                               value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Xếp loại</label>
+                        <div class="p-2 border rounded bg-warning bg-opacity-25 text-center fw-bold"
+                             id="xepLoaiDisplay" style="min-height:38px;">
+                            <span class="text-muted small">Chọn hồ sơ để hiển thị</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PHƯƠNG THỨC TẠO FILE -->
+                <div class="card border-primary-subtle bg-light-subtle p-3 mb-4">
+                    <label class="form-label fw-bold text-primary mb-2">
+                        <i class="bi bi-file-earmark-diff"></i> Cách tạo văn bằng
+                    </label>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="tuDongSinhPdf" id="optTuDong"
+                               value="true" checked onchange="toggleFileOption(true)" />
+                        <label class="form-check-label fw-semibold text-success" for="optTuDong">
+                            <i class="bi bi-magic"></i> Tạo PDF theo mẫu chuẩn
+                        </label>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="radio" name="tuDongSinhPdf" id="optThuCong"
+                               value="false" onchange="toggleFileOption(false)" />
+                        <label class="form-check-label" for="optThuCong">
+                            <i class="bi bi-cloud-arrow-up"></i> Tải lên tệp PDF tự thiết kế
+                        </label>
+                    </div>
+                    <div id="boxThongBaoTuDong" class="alert alert-success border-0 py-2 px-3 mb-0 small">
+                        <i class="bi bi-check-circle-fill me-1"></i> Hệ thống tự động ghép thông tin từ CSDL vào
+                        <strong>Mẫu Bản Trình Ký Chuẩn</strong>. Bạn không cần đính kèm file!
+                    </div>
+                    <div id="boxUploadThuCong" class="mt-2" style="display:none;">
+                        <label class="form-label fw-semibold" for="fileVanBangInput">Tệp văn bằng (PDF) <span class="text-danger">*</span></label>
+                        <input type="file" id="fileVanBangInput" name="fileVanBang" class="form-control" accept=".pdf" />
+                        <small class="text-muted">Chỉ chấp nhận PDF, tối đa 10 MB.</small>
+                    </div>
+                </div>
+    </div>
+    <div class="surface step">
+        <h2><span>3</span>Kiểm tra và xác nhận</h2>
+        <p id="issueSummary" aria-live="polite"></p>
+        <iframe hidden title="Xem trước tệp PDF đã chọn" id="pdfPreview"></iframe>
+        <div class="issue-actions">
+            <a href="/VanBangChungChi" class="btn btn-light">Quay lại</a>
+            <button type="submit" name="actionType" value="draft" id="btnSubmitDraft" class="btn btn-outline-primary">Lưu dự thảo</button>
+            <button type="submit" name="actionType" value="sign" id="btnSubmitSign" class="btn btn-primary"><i class="bi bi-pen me-2"></i>Ký và ban hành</button>
+        </div>
+    </div>
+    </form>
+</section>
+@section Scripts {
+<script>
+    var maCodeDonVi = '@Html.Raw(maCodeDonVi)';
+    var isLockedDonVi = @Html.Raw(isLockedDonVi.ToString().ToLower());
+    var selectedHoSo = null;
+    var timKiemTimeout = null;
+
+    function generateAutoSoHieu() {
+        var year = new Date().getFullYear();
+        var rand = Math.floor(1000 + Math.random() * 9000);
+        var code = maCodeDonVi || 'VB';
+        var input = document.getElementById('soHieuInput');
+        if (input) input.value = 'VB-' + code + '-' + year + '-' + rand;
+    }
+
+    var maDonViSelect = document.getElementById('maDonViSelect');
+    if (maDonViSelect) {
+        maDonViSelect.addEventListener('change', function () {
+            var maDonVi = this.value;
+            if (maDonVi) {
+                fetch('/VanBangChungChi/GetMaCodeDonVi?maDonVi=' + maDonVi)
+                    .then(function(res) { return res.json(); })
+                    .then(function(data) {
+                        maCodeDonVi = data.maCode;
+                        var h = document.getElementById('maCodeDonViHidden');
+                        if (h) h.value = maCodeDonVi;
+                        generateAutoSoHieu();
+                    })
+                    .catch(function(e) { console.error(e); });
+            }
+            xoaLuaChon();
+        });
+    }
+
+    var inputTimKiem = document.getElementById('tuKhoaTimKiem');
+    var ketQuaDiv = document.getElementById('ketQuaTimKiem');
+    var spinner = document.getElementById('spinnerTimKiem');
+    var btnShowAllHoSo = document.getElementById('btnShowAllHoSo');
+
+    if (inputTimKiem) {
+        inputTimKiem.addEventListener('input', function () {
+            clearTimeout(timKiemTimeout);
+            var tuKhoa = this.value.trim();
+            timKiemTimeout = setTimeout(function() { timKiemHoSo(tuKhoa); }, 300);
+        });
+        inputTimKiem.addEventListener('focus', function () {
+            var tuKhoa = this.value.trim();
+            if (tuKhoa.length === 0 && ketQuaDiv.children.length === 0) {
+                timKiemHoSo(''); // Fetch A-Z list
+            } else if (ketQuaDiv.children.length > 0) {
+                ketQuaDiv.style.display = 'block';
+            }
+        });
+    }
+
+    if (btnShowAllHoSo) {
+        btnShowAllHoSo.addEventListener('click', function(e) {
+            e.stopPropagation(); // Ngan click outside
+            inputTimKiem.focus();
+            timKiemHoSo(''); // Luon fetch lai tu dau de hien thi A-Z
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        if (inputTimKiem && !inputTimKiem.contains(e.target) && ketQuaDiv && !ketQuaDiv.contains(e.target) && btnShowAllHoSo && !btnShowAllHoSo.contains(e.target))
+            ketQuaDiv.style.display = 'none';
+    });
+
+    function timKiemHoSo(tuKhoa) {
+        var dvEl = document.getElementById('maDonViSelect') || document.getElementById('maDonViHidden');
+        var maDonVi = dvEl ? dvEl.value : '';
+        if (spinner) spinner.style.display = 'flex';
+        var url = '/VanBangChungChi/TimKiemHoSoAdmin?tuKhoa=' + encodeURIComponent(tuKhoa);
+        if (maDonVi) url += '&maDonVi=' + maDonVi;
+        fetch(url)
+            .then(function(res) { return res.json(); })
+            .then(function(data) { hienThiKetQua(data); })
+            .catch(function(e) { console.error('Loi tim kiem:', e); })
+            .finally(function() { if (spinner) spinner.style.display = 'none'; });
+    }
+
+    function maskCCCD(cccd) {
+        if (!cccd) return '';
+        if (cccd.length >= 8) {
+            return cccd.substring(0, 3) + '******' + cccd.substring(cccd.length - 3);
+        }
+        return '***';
+    }
+
+    function maskEmail(email) {
+        if (!email) return 'Chưa có email';
+        var parts = email.split('@@');
+        if (parts.length === 2) {
+            var name = parts[0];
+            if (name.length > 3) {
+                return name.substring(0, 3) + '***@@' + parts[1];
+            } else {
+                return name.substring(0, 1) + '***@@' + parts[1];
+            }
+        }
+        return email;
+    }
+
+    function hienThiKetQua(data) {
+        ketQuaDiv.innerHTML = '';
+        if (!data || data.length === 0) {
+            ketQuaDiv.innerHTML = '<div class="list-group-item text-muted small py-2"><i class="bi bi-inbox me-1"></i>Không tìm thấy hồ sơ phù hợp.</div>';
+            ketQuaDiv.style.display = 'block';
+            return;
+        }
+        data.forEach(function(item) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'list-group-item list-group-item-action py-2 px-3';
+            const title = document.createElement('strong');
+            title.textContent = [item.hoTen, item.maSinhVien].filter(Boolean).join(' · ');
+            const identity = document.createElement('span');
+            identity.className = 'text-muted small ms-2';
+            identity.textContent = 'CCCD ' + maskCCCD(item.soCCCD) + ' · Sinh ' + item.ngaySinh;
+            const details = document.createElement('div');
+            details.className = 'small text-primary mt-1';
+            details.textContent = [item.tenVanBang, item.tenDonVi, item.xepLoai, item.namTotNghiep].filter(Boolean).join(' · ');
+            btn.append(title, identity, details);
+            if (item.daCapSoHieu) {
+                const issued = document.createElement('span');
+                issued.className = 'badge bg-danger';
+                issued.textContent = (item.daBanHanh ? 'Đã cấp ' : 'Đã có dự thảo ') + item.daCapSoHieu;
+                btn.append(issued);
+            }
+            btn.addEventListener('click', function() { chonHoSo(item); });
+            ketQuaDiv.appendChild(btn);
+        });
+        ketQuaDiv.style.display = 'block';
+    }
+
+    function chonHoSo(item) {
+        selectedHoSo = item;
+        ketQuaDiv.style.display = 'none';
+        inputTimKiem.value = [item.hoTen, item.maSinhVien, item.tenVanBang].filter(Boolean).join(' - ');
+
+        document.getElementById('maNguoiNhanHidden').value = item.maNguoiNhan;
+        document.getElementById('tenVanBangHidden').value = item.tenVanBang;
+        document.getElementById('xepLoaiHidden').value = item.xepLoai;
+        document.getElementById('namTotNghiepHidden').value = item.namTotNghiep || '';
+
+        if (!isLockedDonVi) {
+            var dvSelect = document.getElementById('maDonViSelect');
+            if (dvSelect) dvSelect.value = item.maDonVi;
+            if (item.maCodeDonVi) maCodeDonVi = item.maCodeDonVi;
+        }
+
+        document.getElementById('dispHoTenView').textContent = item.hoTen;
+        document.getElementById('dispSoCCCDView').textContent = maskCCCD(item.soCCCD);
+        document.getElementById('dispNgaySinhView').textContent = item.ngaySinh;
+        document.getElementById('dispEmailView').textContent = maskEmail(item.email);
+        document.getElementById('dispTenDonViView').textContent = item.tenDonVi;
+        document.getElementById('dispTenVanBangView').textContent = item.tenVanBang;
+        document.getElementById('dispXepLoaiView').textContent = item.xepLoai || 'Chưa có xếp loại';
+        document.getElementById('dispNamTNView').textContent = item.namTotNghiep || '--';
+
+        var xepLoaiDisplay = document.getElementById('xepLoaiDisplay');
+        if (xepLoaiDisplay) {
+            xepLoaiDisplay.innerHTML = item.xepLoai
+                ? '<span class="text-success fw-bold">' + item.xepLoai + '</span>'
+                : '<span class="text-muted small">Chưa có xếp loại</span>';
+        }
+
+        document.getElementById('boxHoSoDaChon').style.display = 'block';
+        var alertTrung = document.getElementById('alertDaCapTrung');
+        var btnDraft = document.getElementById('btnSubmitDraft');
+        var btnSign = document.getElementById('btnSubmitSign');
+        if (item.daCapSoHieu) {
+            var linkChiTiet = item.daCapMaVanBang ? ' <a href="/VanBangChungChi/Details/' + item.daCapMaVanBang + '" class="alert-link">Xem chi tiết</a>' : '';
+            alertTrung.textContent = (item.daBanHanh ? 'Đã ban hành văn bằng ' : 'Đã có dự thảo ') + item.daCapSoHieu + '. Không thể tạo trùng. ';
+            alertTrung.insertAdjacentHTML('beforeend', linkChiTiet);
+            alertTrung.classList.remove('d-none');
+            if (btnDraft) btnDraft.disabled = true;
+            if (btnSign) btnSign.disabled = true;
+        } else {
+            alertTrung.classList.add('d-none');
+            alertTrung.innerHTML = '';
+            if (btnDraft) btnDraft.disabled = false;
+            if (btnSign) btnSign.disabled = false;
+        }
+        generateAutoSoHieu();
+    }
+
+    function xoaLuaChon() {
+        selectedHoSo = null;
+        var alertTrung = document.getElementById('alertDaCapTrung');
+        if (alertTrung) { alertTrung.classList.add('d-none'); alertTrung.innerHTML = ''; }
+        var btnDraft = document.getElementById('btnSubmitDraft');
+        var btnSign = document.getElementById('btnSubmitSign');
+        if (btnDraft) btnDraft.disabled = false;
+        if (btnSign) btnSign.disabled = false;
+        if (inputTimKiem) inputTimKiem.value = '';
+        if (ketQuaDiv) {
+            ketQuaDiv.style.display = 'none';
+            ketQuaDiv.innerHTML = '';
+        }
+        document.getElementById('boxHoSoDaChon').style.display = 'none';
+        document.getElementById('maNguoiNhanHidden').value = '0';
+        document.getElementById('tenVanBangHidden').value = '';
+        document.getElementById('xepLoaiHidden').value = '';
+        document.getElementById('namTotNghiepHidden').value = '';
+        var xepLoaiDisplay = document.getElementById('xepLoaiDisplay');
+        if (xepLoaiDisplay) xepLoaiDisplay.innerHTML = '<span class="text-muted small">Chọn hồ sơ để hiển thị</span>';
+    }
+
+    const issueForm = document.getElementById('formCapPhat');
+    const manualFile = document.getElementById('fileVanBangInput');
+    const preview = document.getElementById('pdfPreview');
+    const profileError = document.getElementById('profileError');
+    const summary = document.getElementById('issueSummary');
+    let previewUrl;
+
+    function updateSummary() {
+        const selected = document.getElementById('maNguoiNhanHidden').value !== '0';
+        const date = document.getElementById('issueDate').value.split('-').reverse().join('/');
+        const manual = document.getElementById('optThuCong').checked;
+        const file = manualFile.files[0];
+        if (selected) profileError.textContent = '';
+        summary.textContent = selected ? [
+            'Người nhận: ' + document.getElementById('dispHoTenView').textContent,
+            'Văn bằng: ' + document.getElementById('tenVanBangHidden').value,
+            'Đơn vị: ' + document.getElementById('dispTenDonViView').textContent,
+            'Số hiệu: ' + document.getElementById('soHieuInput').value,
+            'Ngày cấp: ' + date,
+            manual ? 'Tệp: ' + (file?.name || 'Chưa chọn') : 'PDF tạo theo mẫu chuẩn'
+        ].join('\n') : 'Chọn hồ sơ ở bước 1 để kiểm tra thông tin trước khi cấp.';
+        preview.hidden = !(manual && file && file.type === 'application/pdf' && file.size <= 10485760);
+        if (!preview.hidden && preview.file === file) return;
+        preview.file = preview.hidden ? null : file;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        preview.removeAttribute('src');
+        if (!preview.hidden) {
+            previewUrl = URL.createObjectURL(file);
+            preview.src = previewUrl;
+        }
+    }
+
+    issueForm.addEventListener('change', updateSummary);
+    issueForm.addEventListener('click', e => {
+        if (e.target.closest('button[type=button], #ketQuaTimKiem')) updateSummary();
+    });
+    new MutationObserver(updateSummary).observe(document.getElementById('boxHoSoDaChon'), {attributes:true, attributeFilter:['style']});
+    issueForm.addEventListener('submit', e => {
+        updateSummary();
+        const id = document.getElementById('maNguoiNhanHidden').value;
+        if (!id || id === '0' || !document.getElementById('tenVanBangHidden').value) {
+            e.preventDefault();
+            profileError.textContent = 'Vui lòng chọn hồ sơ tốt nghiệp trước khi cấp phát.';
+            inputTimKiem.focus();
+        } else if (e.submitter?.value === 'sign' && !confirm('Xác nhận ký và ban hành văn bằng?\n\n' + summary.textContent)) {
+            e.preventDefault();
+        }
+    });
+    function toggleFileOption(isAuto) {
+        document.getElementById('boxThongBaoTuDong').style.display = isAuto ? 'block' : 'none';
+        document.getElementById('boxUploadThuCong').style.display = isAuto ? 'none' : 'block';
+        var fileInput = document.getElementById('fileVanBangInput');
+        if (fileInput) fileInput.required = !isAuto;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        generateAutoSoHieu();
+        updateSummary();
+    });
+</script>
+}

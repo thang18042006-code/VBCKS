@@ -1,0 +1,31 @@
+<script>
+    (function () {
+        const cccd = document.getElementById('SoCCCD');
+        const ns = document.getElementById('NgaySinh');
+        const hint = document.getElementById('cccdHint');
+        if (!cccd || !ns) return;
+
+        const today = new Date();
+        const fmt = d => d.toISOString().slice(0, 10);
+        ns.max = fmt(new Date(today.getFullYear() - @HeThongVanBangSo.Services.DuLieuHopLe.TuoiToiThieu, today.getMonth(), today.getDate()));
+        ns.min = fmt(new Date(today.getFullYear() - @HeThongVanBangSo.Services.DuLieuHopLe.TuoiToiDa, today.getMonth(), today.getDate()));
+
+        function kiemTra() {
+            cccd.value = cccd.value.replace(/\D/g, '').slice(0, 12);
+            let msg = '';
+            if (cccd.value.length === 12) {
+                const the = parseInt(cccd.value[3]);
+                const namCccd = (19 + Math.floor(the / 2)) * 100 + parseInt(cccd.value.substr(4, 2));
+                if (ns.value && parseInt(ns.value.slice(0, 4)) !== namCccd)
+                    msg = 'CCCD cho biết sinh năm ' + namCccd + ', không khớp ngày sinh.';
+            } else if (cccd.value.length > 0) {
+                msg = 'CCCD phải đủ 12 chữ số (' + cccd.value.length + '/12).';
+            }
+            cccd.setCustomValidity(msg);
+            if (hint) hint.textContent = msg;
+        }
+        cccd.addEventListener('input', kiemTra);
+        ns.addEventListener('change', kiemTra);
+        kiemTra();
+    })();
+</script>

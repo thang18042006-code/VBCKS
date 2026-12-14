@@ -1,0 +1,72 @@
+@model HeThongVanBangSo.Models.VanBanQPPL
+
+@{
+    ViewData["Title"] = "Thêm Văn Bản QPPL Mới - Admin";
+}
+
+<div class="container py-4">
+    <div class="card shadow-sm border-0 rounded-4 p-4 p-md-5 bg-white mx-auto" style="max-width: 800px;">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h3 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-plus me-2"></i> Thêm Văn Bản QPPL Mới</h3>
+            <a href="/VanBanQPPL/QuanLy" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+        </div>
+
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Số Hiệu Văn Bản <span class="text-danger">*</span></label>
+                    <input asp-for="SoHieu" class="form-control" placeholder="VD: 21/2019/TT-BGDĐT" required />
+                    <span asp-validation-for="SoHieu" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Loại Văn Bản</label>
+                    <select asp-for="LoaiVanBan" class="form-select">
+                        <option value="Thông tư">Thông tư</option>
+                        <option value="Nghị định">Nghị định</option>
+                        <option value="Quyết định">Quyết định</option>
+                        <option value="Luật">Luật</option>
+                        <option value="Công văn">Công văn</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Tên Văn Bản <span class="text-danger">*</span></label>
+                <textarea asp-for="TenVanBan" class="form-control" rows="2" placeholder="Tên đầy đủ của văn bản..." required></textarea>
+                <span asp-validation-for="TenVanBan" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Cơ Quan Ban Hành <span class="text-danger">*</span></label>
+                    <input asp-for="CoQuanBanHanh" class="form-control" value="Bộ Giáo dục và Đào tạo" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Ngày Ban Hành <span class="text-danger">*</span></label>
+                    <input asp-for="NgayBanHanh" type="date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Trích Yếu Nội Dung <span class="text-danger">*</span></label>
+                <textarea asp-for="TrichYeu" class="form-control" rows="4" placeholder="Tóm tắt ngắn gọn nội dung quy định chính..." required></textarea>
+                <span asp-validation-for="TrichYeu" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check form-switch fs-5 mb-4">
+                <input class="form-check-input" type="checkbox" asp-for="HienThi" checked />
+                <label class="form-check-label fs-6 fw-semibold ms-2">Công khai hiển thị trên trang tra cứu</label>
+            </div>
+
+            <hr />
+            <div class="d-flex justify-content-between">
+                <a href="/VanBanQPPL/QuanLy" class="btn btn-outline-secondary">Hủy bỏ</a>
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check-circle me-1"></i> Lưu Văn Bản
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

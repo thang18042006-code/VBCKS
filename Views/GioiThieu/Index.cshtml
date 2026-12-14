@@ -1,0 +1,105 @@
+@model IEnumerable<HeThongVanBangSo.Models.MucGioiThieu>
+
+@{
+    ViewData["Title"] = "Giới Thiệu - Cổng Thông Tin Văn Bằng Chứng Chỉ (VBCC)";
+}
+
+<div class="container py-4">
+    <!-- ADMIN TOOLBAR NẾU LÀ ADMIN -->
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="card border-0 bg-primary-subtle border-start border-primary border-4 p-3 mb-4 shadow-sm rounded-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <span class="badge bg-danger text-white mb-1"><i class="bi bi-shield-lock-fill"></i> QUẢN TRỊ VIÊN</span>
+                    <h5 class="fw-bold text-dark mb-0">Quản Lý Trang Giới Thiệu Header</h5>
+                    <small class="text-muted">Bạn có thể thêm mục giới thiệu mới hoặc điều chỉnh nội dung trực tiếp tại đây.</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/GioiThieu/Create" class="btn btn-danger fw-bold shadow-sm">
+                        <i class="bi bi-plus-circle me-1"></i> + Thêm Mục Giới Thiệu
+                    </a>
+                    <a href="/GioiThieu/QuanLy" class="btn btn-outline-primary fw-bold">
+                        <i class="bi bi-gear-fill me-1"></i> Danh Sách Quản Lý
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <span class="vbcc-logo fs-1">VBCC</span>
+            <div>
+                <h3 class="fw-bold text-dark mb-0">HỆ THỐNG QUẢN LÝ VĂN BẰNG CHỨNG CHỈ</h3>
+                <p class="text-muted small mb-0">Cơ sở dữ liệu quốc gia về giáo dục và đào tạo đại học, sau đại học</p>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <div class="mb-4 pb-3 border-bottom position-relative">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="fw-bold text-primary mb-0">
+                                    <i class="bi @(string.IsNullOrEmpty(item.IconClass) ? "bi-info-circle" : item.IconClass) me-2"></i>
+                                    @item.TieuDe
+                                </h5>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/GioiThieu/Edit/@item.MaMuc" class="btn btn-outline-primary py-0 px-2" title="Chỉnh sửa">
+                                            <i class="bi bi-pencil-square"></i> Sửa
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@item.MaMuc" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn xóa mục giới thiệu này không?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger py-0 px-2" title="Xóa">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                            </div>
+                            <div class="text-secondary leading-relaxed" style="white-space: pre-line;">
+                                @item.NoiDung
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-info">Chưa có nội dung giới thiệu nào được cấu hình.</div>
+                }
+            </div>
+
+            <div class="col-lg-4">
+                <div class="p-4 rounded-4 bg-light border">
+                    <h6 class="fw-bold text-dark mb-3"><i class="bi bi-lightning-charge text-warning me-2"></i> Thao Tác Nhanh</h6>
+                    <div class="d-grid gap-2">
+                        <a href="/Home/TraCuu" class="btn btn-primary btn-sm py-2">
+                            <i class="bi bi-search me-2"></i> Tra Cứu Văn Bằng
+                        </a>
+                        <a href="/ThongBao" class="btn btn-outline-secondary btn-sm py-2">
+                            <i class="bi bi-bell me-2"></i> Xem Thông Báo Mới
+                        </a>
+                        <a href="/Video" class="btn btn-outline-secondary btn-sm py-2">
+                            <i class="bi bi-camera-video me-2"></i> Video Hướng Dẫn
+                        </a>
+                    </div>
+
+                    <hr />
+                    <div class="small text-muted">
+                        <strong>Dự án do sinh viên sáng lập:</strong><br />
+                        <i class="bi bi-geo-alt me-1 text-danger"></i> Hà Nội & TP. Hồ Chí Minh, Việt Nam<br />
+                        <i class="bi bi-envelope me-1 text-primary"></i> Email: <a href="mailto:nbao04555@gmail.com" class="text-decoration-none">nbao04555@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

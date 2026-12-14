@@ -1,0 +1,96 @@
+@model PagedList<HeThongVanBangSo.Models.DonViPhatHanh>
+
+@{
+    ViewData["Title"] = "Trường và trung tâm";
+    var counts = (Dictionary<int, int>)ViewBag.SoHoSo;
+}
+
+<div class="container py-4"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-3">
+    <h2 class="text-primary">Trường và trung tâm</h2>
+    <a href="/DonViPhatHanh/Create" class="btn btn-success">+ Thêm đơn vị</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null) { <p role="status" class="alert alert-success">@TempData["SuccessMessage"]</p> }
+<form method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-md-4">
+        <label class="visually-hidden" for="unitSearch">Tìm trường và trung tâm</label>
+        <input type="search" class="form-control" id="unitSearch" name="tuKhoa" value="@ViewBag.TuKhoa" placeholder="Tìm theo tên trường, trung tâm, mã đơn vị hoặc tỉnh thành" />
+    </div>
+    <partial name="_LocDonVi" />
+    <div class="col-auto"><button class="btn btn-outline-primary">Tìm</button></div>
+    @if (!string.IsNullOrWhiteSpace((string?)ViewBag.TuKhoa) ||
+        !string.IsNullOrEmpty(Context.Request.Query["tinhThanh"]) || !string.IsNullOrEmpty(Context.Request.Query["loaiDonVi"])) { <div class="col-auto"><a asp-action="Index">Xóa bộ lọc</a></div> }
+    <div class="col-auto ms-auto text-secondary">@Model.Total đơn vị</div>
+</form>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Tên đơn vị</th>
+                        <th>Mã đơn vị</th>
+                        <th>Hồ sơ tốt nghiệp</th>
+                        <th>Email</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td><strong>@item.MaDonVi</strong></td>
+                                <td>
+                                    @item.TenDonVi
+                                    <small class="d-block text-muted">
+                                        @string.Join(" · ", new[] { DanhMucDonVi.Loai.GetValueOrDefault(item.LoaiDonVi ?? ""), item.TinhThanh }.Where(x => !string.IsNullOrWhiteSpace(x)))
+                                    </small>
+                                </td>
+                                <td>@item.MaCode</td>
+                                <td><a asp-controller="HoSoTotNghiep" asp-action="Index" asp-route-maDonVi="@item.MaDonVi" class="text-nowrap">@counts.GetValueOrDefault(item.MaDonVi) hồ sơ</a></td>
+                                <td>@(string.IsNullOrWhiteSpace(item.Email) ? "—" : item.Email)</td>
+                                <td>
+                                    @if (item.TrangThaiHoatDong)
+                                    {
+                                        <span class="badge bg-success">Đang hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Ngừng hoạt động</span>
+                                    }
+                                </td>
+                                <td class="btn-actions">
+                                    <a href="/DonViPhatHanh/Edit/@item.MaDonVi" class="btn btn-sm btn-outline-warning">Sửa</a>
+                                    <form asp-action="ToggleStatus" asp-route-id="@item.MaDonVi" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        @if (item.TrangThaiHoatDong)
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn có chắc muốn ngừng hoạt động đơn vị này?')">Khóa</button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-success" onclick="return confirm('Bạn có chắc muốn kích hoạt lại đơn vị này?')">Kích hoạt</button>
+                                        }
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Không có dữ liệu đơn vị phát hành nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+    <partial name="_Pages" model="Model" />
+</div>

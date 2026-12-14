@@ -1,0 +1,72 @@
+@model PagedList<HeThongVanBangSo.Models.HoSoTotNghiep>
+@{
+    ViewData["Title"] = "Hồ Sơ Tốt Nghiệp";
+    var nn = ViewBag.NguoiNhan as HeThongVanBangSo.Models.NguoiNhan;
+    bool isAdmin = User.IsInRole("Admin");
+}
+<div class="container py-4"><div class="d-flex justify-content-between align-items-center mb-3 mt-3 flex-wrap gap-2">
+    <h2 class="text-primary mb-0">Hồ Sơ Tốt Nghiệp@(nn != null ? " - " + nn.HoTen : "")</h2>
+    <div class="d-flex gap-2">
+        <a href="/NguoiNhan" class="btn btn-outline-secondary">← Sinh viên</a>
+        @if (isAdmin && nn != null)
+        {
+            <a href="/HoSoTotNghiep/Create?maNguoiNhan=@nn.MaNguoiNhan" class="btn btn-success">+ Thêm hồ sơ</a>
+        }
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+@if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
+
+<form method="get" class="row g-2 mb-3">
+    @if (nn != null) { <input type="hidden" name="maNguoiNhan" value="@nn.MaNguoiNhan" /> }
+    @if (ViewBag.MaDonVi != null)
+    {
+        <input type="hidden" name="maDonVi" value="@ViewBag.MaDonVi" />
+        <div class="col-12 fw-semibold">@ViewBag.UnitName</div>
+    }
+    <div class="col-md-4">
+        <label class="visually-hidden" for="profileSearch">Tìm hồ sơ</label>
+        <input type="search" id="profileSearch" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control" placeholder="Tìm theo trường, trung tâm, tỉnh thành, MSSV, họ tên, CCCD hoặc văn bằng" />
+    </div>
+    <partial name="_LocDonVi" />
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Tìm</button></div>
+    @if (ViewBag.MaDonVi != null || !string.IsNullOrWhiteSpace((string?)ViewBag.TuKhoa) ||
+        !string.IsNullOrEmpty(Context.Request.Query["tinhThanh"]) || !string.IsNullOrEmpty(Context.Request.Query["loaiDonVi"]))
+    {
+        <div class="col-auto align-self-center"><a asp-action="Index" asp-route-maNguoiNhan="@nn?.MaNguoiNhan">Xóa bộ lọc</a></div>
+    }
+</form>
+
+<p class="text-secondary">@Model.Total hồ sơ</p>
+<div class="card shadow-sm"><div class="card-body"><div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle">
+        <thead class="table-dark">
+            <tr><th>Mã</th><th>Họ Tên</th><th>CCCD</th><th>Đơn vị</th><th>Văn bằng</th><th>Xếp loại</th><th>Năm TN</th><th>Trạng thái</th>@if (isAdmin) {<th>Thao tác</th>}</tr>
+        </thead>
+        <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td>@h.MaHoSo</td>
+                <td>
+                    @h.NguoiNhan?.HoTen
+                    <small class="d-block text-muted">@h.MaSinhVien</small>
+                    @if (h.NguoiNhan?.SoCCCD.StartsWith("000") == true) { <span class="badge text-bg-light border">Dữ liệu mẫu</span> }
+                </td>
+                <td class="font-monospace">@h.NguoiNhan?.SoCCCD</td>
+                <td>@h.DonViPhatHanh?.TenDonVi<small class="d-block text-muted">@h.DonViPhatHanh?.MaCode</small></td>
+                <td>@h.TenVanBang</td>
+                <td>@(h.XepLoai ?? "—")</td>
+                <td>@(h.NamTotNghiep?.ToString() ?? "—")</td>
+                <td>@if (h.TrangThai) { <span class="badge bg-success">Hiệu lực</span> } else { <span class="badge bg-secondary">Ngừng</span> }</td>
+                @if (isAdmin) { <td><a href="/HoSoTotNghiep/Edit/@h.MaHoSo" class="btn btn-sm btn-outline-warning">Sửa</a></td> }
+            </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="@(isAdmin ? 9 : 8)" class="text-center text-muted py-4">Chưa có hồ sơ tốt nghiệp nào.</td></tr> }
+        </tbody>
+    </table>
+</div></div></div>
+
+    <partial name="_Pages" model="Model" />
+</div>
