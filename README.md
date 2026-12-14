@@ -2,6 +2,12 @@
 
 Đồ án Phân tích thiết kế hệ thống. Ứng dụng ASP.NET Core MVC và Web API dùng .NET 8, Entity Framework Core, SQL Server, Identity, iText và ClosedXML.
 
+## Báo cáo và hồ sơ mẫu
+
+- [Tải báo cáo chính dạng Word .doc](https://github.com/thang18042006-code/VBCKS/raw/refs/heads/main/docs/Bao-cao-he-thong-van-bang-so.doc). Chương 4 trình bày 18 chức năng. Chương 6 có bảng tiến độ 5 tuần và 25 nhiệm vụ của 5 thành viên.
+- [Tải bảng tra cứu Excel](https://github.com/thang18042006-code/VBCKS/raw/refs/heads/main/Database/TraCuuHoSoMau.xlsx). Mở bằng Excel hoặc WPS, lọc ở trang **Hồ sơ mẫu** và sao chép đủ 12 chữ số trong cột **Mã CCCD mẫu**.
+- [Xem dữ liệu dạng CSV trên GitHub](Database/TraCuuHoSoMau.csv). Dữ liệu của 4.775 người học đều là giả lập. Khi nhập CSV vào bảng tính, chọn kiểu văn bản cho cột CCCD để giữ các số 0 ở đầu.
+
 ## Chạy thử trên Windows
 
 1. Cài .NET SDK 8.0.424 hoặc bản vá tương thích và SQL Server Express. Dùng tài khoản Windows có quyền tạo cơ sở dữ liệu thử. Nếu máy đã có dữ liệu, hãy chọn tên cơ sở dữ liệu mới trước khi chạy.

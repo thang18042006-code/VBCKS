@@ -12,7 +12,8 @@ Bộ dữ liệu ngày 15/12/2026 có 4.775 đơn vị thuộc 34 tỉnh, thành
 
 ## Tra cứu và dùng thử
 
-- Mở `TraCuuHoSoMau.xlsx` và lọc trang **Hồ sơ mẫu** theo địa phương, trường hoặc mã học viên. Giữ đủ 12 chữ số của CCCD, kể cả các số 0 đầu.
+- [Tải TraCuuHoSoMau.xlsx](https://github.com/thang18042006-code/VBCKS/raw/refs/heads/main/Database/TraCuuHoSoMau.xlsx) và lọc trang **Hồ sơ mẫu** theo địa phương, trường hoặc mã học viên. Cột F lưu số CCCD dưới dạng văn bản, đủ 12 chữ số.
+- [Đọc bảng CSV](TraCuuHoSoMau.csv) khi cần xem dữ liệu mà không có Excel. Tệp dùng UTF-8. Khi nhập vào phần mềm bảng tính, chọn kiểu văn bản cho cột CCCD để giữ các số 0 đầu.
 - Trong ứng dụng, mở **Hồ sơ tốt nghiệp**, gõ `MAU-` để xem các hồ sơ mẫu. Có thể tìm theo tên không dấu, mã trường hoặc số CCCD.
 - Tại trang đăng ký trên localhost, nhập tên tài khoản chưa sử dụng và CCCD mẫu. Ví dụ `000202000001` là Cao Nhật Thắng ở Bách Khoa TP.HCM. Mỗi người chỉ liên kết được với một tài khoản.
 - Các địa chỉ email kết thúc bằng `@example.invalid` không nhận thư. Bộ dữ liệu dành cho môi trường thử nghiệm cục bộ. Không dùng các hồ sơ này để cấp văn bằng thật.

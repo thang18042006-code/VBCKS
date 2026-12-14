@@ -1,0 +1,5 @@
+*.doc binary
+*.docx binary
+*.xlsx binary
+*.pdf binary
+*.csv text eol=lf
