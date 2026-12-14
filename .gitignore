@@ -3,6 +3,7 @@
 .vscode/
 *.user
 *.suo
+~$*
 *.userosscache
 *.sln.docstates
 

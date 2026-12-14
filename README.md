@@ -1,12 +1,14 @@
 # Hệ thống cấp phát và kiểm tra văn bằng số
 
+**[Tra cứu 4.775 hồ sơ mẫu](docs/README.md)** · [Tải Excel](https://github.com/thang18042006-code/VBCKS/raw/refs/heads/main/docs/TraCuuHoSoMau.xlsx) · [Xem CSV](Database/TraCuuHoSoMau.csv) · [Báo cáo Word](https://github.com/thang18042006-code/VBCKS/raw/refs/heads/main/docs/Bao-cao-he-thong-van-bang-so.doc)
+
 Đồ án Phân tích thiết kế hệ thống. Ứng dụng ASP.NET Core MVC và Web API dùng .NET 8, Entity Framework Core, SQL Server, Identity, iText và ClosedXML.
 
 ## Báo cáo và hồ sơ mẫu
 
-- [Tải báo cáo chính dạng Word .doc](https://github.com/thang18042006-code/VBCKS/raw/refs/heads/main/docs/Bao-cao-he-thong-van-bang-so.doc). Chương 4 trình bày 18 chức năng. Chương 6 có bảng tiến độ 5 tuần và 25 nhiệm vụ của 5 thành viên.
-- [Tải bảng tra cứu Excel](https://github.com/thang18042006-code/VBCKS/raw/refs/heads/main/Database/TraCuuHoSoMau.xlsx). Mở bằng Excel hoặc WPS, lọc ở trang **Hồ sơ mẫu** và sao chép đủ 12 chữ số trong cột **Mã CCCD mẫu**.
-- [Xem dữ liệu dạng CSV trên GitHub](Database/TraCuuHoSoMau.csv). Dữ liệu của 4.775 người học đều là giả lập. Khi nhập CSV vào bảng tính, chọn kiểu văn bản cho cột CCCD để giữ các số 0 ở đầu.
+Trong [thư mục tài liệu](docs/), tệp `TraCuuHoSoMau.xlsx` nằm cạnh báo cáo Word. Chương 4 trình bày 18 chức năng. Chương 6 có bảng tiến độ 5 tuần và 25 nhiệm vụ của 5 thành viên.
+
+Mở trang **Hồ sơ mẫu** trong Excel hoặc WPS, lọc theo tên trường hoặc mã học viên rồi sao chép đủ 12 chữ số ở cột F. Dữ liệu người học là giả lập.
 
 ## Chạy thử trên Windows
 
